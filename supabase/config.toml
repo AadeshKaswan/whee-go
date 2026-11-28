@@ -1,0 +1,16 @@
+[project_id]
+# Configure via `supabase link --project-ref <your-ref>`
+
+[api]
+enabled = true
+port = 54321
+
+[auth]
+enabled = true
+enable_signup = true
+
+[functions.expire-rides]
+verify_jwt = false
+
+[functions.drift-assistant]
+verify_jwt = true

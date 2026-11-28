@@ -1,0 +1,118 @@
+@import './styles/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #0B0B0E;
+    color: #F7F4F5;
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.028em;
+  }
+
+  button, [role="button"] {
+    font-weight: 600;
+  }
+
+  :focus-visible {
+    outline: 2px solid #F43F70;
+    outline-offset: 2px;
+  }
+}
+
+@keyframes routeDash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes fadeUpSoft {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer utilities {
+  .bg-transit-grid {
+    background-image: radial-gradient(rgba(244, 63, 112, 0.12) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .bg-transit-dots-soft {
+    background-image: radial-gradient(rgba(247, 244, 245, 0.035) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+
+  .double-bezel {
+    @apply rounded-[26px] border border-[#30303A]/70 bg-[#111114] p-1.5 shadow-elevated;
+  }
+
+  .double-bezel-inner {
+    @apply rounded-[20px] border border-[#30303A]/45 bg-[#16161B] shadow-[inset_0_1px_0_rgba(247,244,245,0.06)];
+  }
+
+  .animate-route-dash {
+    animation: routeDash 2.6s linear infinite;
+  }
+
+  .animate-float-slow {
+    animation: gentleFloat 5s ease-in-out infinite;
+  }
+
+  .animate-pulse-ring {
+    animation: pulseRing 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .animate-fade-up {
+    animation: fadeUpSoft 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
