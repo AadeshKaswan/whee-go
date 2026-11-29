@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const mocks = vi.hoisted(() => {
   const auth = {
+    signUp: vi.fn(),
+    verifyOtp: vi.fn(),
     signInWithPassword: vi.fn(),
     getSession: vi.fn(),
     setSession: vi.fn(),
@@ -11,11 +13,22 @@ const mocks = vi.hoisted(() => {
 
   const profilesQuery = {
     select: vi.fn(),
+    insert: vi.fn(),
+    update: vi.fn(),
     eq: vi.fn(),
     maybeSingle: vi.fn(),
   };
   profilesQuery.select.mockReturnValue(profilesQuery);
+  profilesQuery.update.mockReturnValue(profilesQuery);
   profilesQuery.eq.mockReturnValue(profilesQuery);
+
+  const storageBucket = {
+    upload: vi.fn(),
+    getPublicUrl: vi.fn(),
+  };
+  const storage = {
+    from: vi.fn(() => storageBucket),
+  };
 
   const adminUsersQuery = {
     select: vi.fn(),
@@ -31,7 +44,7 @@ const mocks = vi.hoisted(() => {
     throw new Error(`Unexpected table queried in authFlow test: ${table}`);
   });
 
-  return { auth, profilesQuery, adminUsersQuery, from };
+  return { auth, profilesQuery, adminUsersQuery, storage, storageBucket, from };
 });
 
 vi.mock('@/lib/supabase', () => ({
@@ -39,6 +52,7 @@ vi.mock('@/lib/supabase', () => ({
   supabase: {
     auth: mocks.auth,
     from: mocks.from,
+    storage: mocks.storage,
   },
 }));
 
@@ -68,11 +82,14 @@ describe('Supabase Login & Profile Retrieval Flow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.profilesQuery.select.mockReturnValue(mocks.profilesQuery);
+    mocks.profilesQuery.update.mockReturnValue(mocks.profilesQuery);
     mocks.profilesQuery.eq.mockReturnValue(mocks.profilesQuery);
     mocks.adminUsersQuery.select.mockReturnValue(mocks.adminUsersQuery);
     mocks.adminUsersQuery.eq.mockReturnValue(mocks.adminUsersQuery);
     mocks.auth.signOut.mockResolvedValue({ error: null });
     mocks.auth.setSession.mockResolvedValue({ data: { session: null, user: null }, error: null });
+    mocks.storageBucket.upload.mockResolvedValue({ error: null });
+    mocks.storageBucket.getPublicUrl.mockReturnValue({ data: { publicUrl: 'https://cdn.example/avatar.png' } });
   });
 
   it('loads and maps profile + admin role cleanly when login and profile query succeed', async () => {
@@ -200,5 +217,79 @@ describe('Supabase Login & Profile Retrieval Flow', () => {
     const profile = await wheegoApi.getSessionUser();
     expect(profile).toBeNull();
     expect(mocks.auth.getUser).not.toHaveBeenCalled();
+  });
+
+  it('completes signup -> OTP verification -> profile retrieval -> login without premature anon INSERT', async () => {
+    mocks.auth.signUp.mockResolvedValue({
+      data: { user: { id: sampleProfileRow.id }, session: null },
+      error: null,
+    });
+
+    const regResult = await wheegoApi.register({
+      fullName: ' Aarav Sharma ',
+      universityEmail: ' Aarav@Jecrcu.edu.in ',
+      universityIdNumber: ' JU24CS001 ',
+      phoneNumber: ' +91 98290 00001 ',
+      password: 'Password123',
+      department: ' CSE ',
+      accountType: 'student',
+      semester: ' 6th Semester ',
+    });
+
+    expect(regResult).toEqual({ user: null, requiresEmailOtp: true });
+    expect(mocks.auth.signUp).toHaveBeenCalledWith({
+      email: 'aarav@jecrcu.edu.in',
+      password: 'Password123',
+      options: {
+        data: {
+          full_name: 'Aarav Sharma',
+          university_id_number: 'JU24CS001',
+          phone_number: '+91 98290 00001',
+          account_type: 'student',
+          department: 'CSE',
+          semester: '6th Semester',
+          designation: null,
+        },
+      },
+    });
+    expect(mocks.profilesQuery.insert).not.toHaveBeenCalled();
+
+    mocks.auth.verifyOtp.mockResolvedValue({
+      data: {
+        user: { id: sampleProfileRow.id },
+        session: { access_token: 'otp-token', refresh_token: 'otp-refresh' },
+      },
+      error: null,
+    });
+    mocks.auth.getSession.mockResolvedValue({
+      data: { session: { access_token: 'otp-token', refresh_token: 'otp-refresh' } },
+      error: null,
+    });
+    mocks.profilesQuery.maybeSingle.mockResolvedValue({ data: sampleProfileRow, error: null });
+    mocks.adminUsersQuery.maybeSingle.mockResolvedValue({ data: null, error: null });
+
+    const verifiedProfile = await wheegoApi.verifyEmailOtp('Aarav@Jecrcu.edu.in', '123456');
+    expect(mocks.auth.verifyOtp).toHaveBeenCalledWith({
+      email: 'aarav@jecrcu.edu.in',
+      token: '123456',
+      type: 'signup',
+    });
+    expect(verifiedProfile?.id).toBe(sampleProfileRow.id);
+    expect(verifiedProfile?.verificationStatus).toBe('PENDING');
+
+    mocks.auth.signInWithPassword.mockResolvedValue({
+      data: {
+        user: { id: sampleProfileRow.id },
+        session: { access_token: 'login-token', refresh_token: 'login-refresh' },
+      },
+      error: null,
+    });
+    mocks.auth.getSession.mockResolvedValue({
+      data: { session: { access_token: 'login-token', refresh_token: 'login-refresh' } },
+      error: null,
+    });
+
+    const loggedInProfile = await wheegoApi.login('aarav@jecrcu.edu.in', 'Password123');
+    expect(loggedInProfile.id).toBe(sampleProfileRow.id);
   });
 });

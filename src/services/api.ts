@@ -123,6 +123,15 @@ async function fetchProfileByUserId(userId: string): Promise<UserProfile | null>
   return mapSupabaseProfile(profileRow, adminRow);
 }
 
+async function uploadUserAvatar(userId: string, file: File): Promise<string | null> {
+  if (!supabase) return null;
+  const ext = file.name.split('.').pop() ?? 'jpg';
+  const path = `${userId}/avatar-${Date.now()}.${ext}`;
+  const { error: uploadErr } = await supabase.storage.from('avatars').upload(path, file, { upsert: true });
+  if (uploadErr) return null;
+  return supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+}
+
 export const wheegoApi = {
   isDemoMode(): boolean {
     return !hasSupabaseConfig;
@@ -185,74 +194,62 @@ export const wheegoApi = {
       return { user, requiresEmailOtp: false };
     }
 
+    const trimmedEmail = input.universityEmail.trim().toLowerCase();
     const { data, error } = await supabase.auth.signUp({
-      email: input.universityEmail.trim(),
+      email: trimmedEmail,
       password: input.password,
       options: {
         data: {
           full_name: input.fullName.trim(),
+          university_id_number: input.universityIdNumber.trim(),
+          phone_number: input.phoneNumber.trim(),
           account_type: input.accountType,
+          department: input.department.trim(),
+          semester: input.accountType === 'student' ? (input.semester?.trim() ?? null) : null,
+          designation: input.accountType === 'faculty' ? (input.designation?.trim() ?? null) : null,
         },
       },
     });
     if (error || !data.user) throw new Error(error?.message ?? 'Registration failed');
 
-    let avatarUrl: string | null = null;
-    if (input.avatarFile && data.session) {
-      const ext = input.avatarFile.name.split('.').pop() ?? 'jpg';
-      const path = `${data.user.id}/avatar.${ext}`;
-      const { error: uploadErr } = await supabase.storage.from('avatars').upload(path, input.avatarFile, { upsert: true });
-      if (!uploadErr) {
-        avatarUrl = supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl;
-      }
-    }
-
-    // Check configured allowed domains
-    const { data: settingsRow } = await supabase
-      .from('platform_settings')
-      .select('value')
-      .eq('key', 'allowed_university_domains')
-      .maybeSingle();
-    const allowedDomains: string[] = (settingsRow?.value as { domains?: string[] } | undefined)?.domains ?? [];
-    const emailDomain = input.universityEmail.trim().toLowerCase().split('@')[1] ?? '';
-    const emailDomainVerified = allowedDomains.some((d) => d.toLowerCase() === emailDomain);
-
-    const { error: insertErr } = await supabase.from('profiles').insert({
-      id: data.user.id,
-      full_name: input.fullName.trim(),
-      university_email: input.universityEmail.trim().toLowerCase(),
-      university_id_number: input.universityIdNumber.trim(),
-      phone_number: input.phoneNumber.trim(),
-      avatar_url: avatarUrl,
-      account_type: input.accountType,
-      department: input.department.trim(),
-      semester: input.accountType === 'student' ? input.semester?.trim() ?? null : null,
-      designation: input.accountType === 'faculty' ? input.designation?.trim() ?? null : null,
-      verification_status: 'PENDING',
-      account_status: 'ACTIVE',
-      email_domain_verified: emailDomainVerified,
-    });
-    if (insertErr) throw new Error(insertErr.message);
-
     const requiresEmailOtp = !data.session;
     let profile: UserProfile | null = null;
+
     if (!requiresEmailOtp && data.session) {
       await ensureActiveSession(data.session);
+      if (input.avatarFile) {
+        const avatarUrl = await uploadUserAvatar(data.user.id, input.avatarFile);
+        if (avatarUrl) {
+          await supabase.from('profiles').update({ avatar_url: avatarUrl }).eq('id', data.user.id);
+        }
+      }
       profile = await fetchProfileByUserId(data.user.id);
     }
+
     return { user: profile, requiresEmailOtp };
   },
 
-  async verifyEmailOtp(email: string, token: string): Promise<UserProfile | null> {
+  async verifyEmailOtp(
+    email: string,
+    token: string,
+    avatarFile?: File | null
+  ): Promise<UserProfile | null> {
     if (!supabase) return demoEngine.getCurrentUser();
     const { data, error } = await supabase.auth.verifyOtp({
-      email: email.trim(),
+      email: email.trim().toLowerCase(),
       token: token.trim(),
       type: 'signup',
     });
     if (error) throw new Error(error.message);
+
     if (data.session && data.user) {
       await ensureActiveSession(data.session);
+      if (avatarFile) {
+        const avatarUrl = await uploadUserAvatar(data.user.id, avatarFile);
+        if (avatarUrl) {
+          await supabase.from('profiles').update({ avatar_url: avatarUrl }).eq('id', data.user.id);
+        }
+      }
       return fetchProfileByUserId(data.user.id);
     }
     return this.getSessionUser();

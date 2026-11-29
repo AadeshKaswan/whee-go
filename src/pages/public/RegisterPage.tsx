@@ -75,7 +75,7 @@ export function RegisterPage() {
     setOtpBusy(true);
     setOtpError(null);
     try {
-      await wheegoApi.verifyEmailOtp(otpStageEmail, code);
+      await wheegoApi.verifyEmailOtp(otpStageEmail, code, avatarFile);
       await refreshUser();
       toast({ title: 'Email verified', description: 'Now upload your university ID card.', variant: 'success' });
       navigate('/verification', { replace: true });
