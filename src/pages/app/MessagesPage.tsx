@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Lock, Send, Flag, ShieldBan, CheckCheck } from 'lucide-react';
 import { wheegoApi } from '@/services/api';
 import { useAuth } from '@/hooks/useAuth';
-import { useRealtimeSync } from '@/hooks/useRealtimeSync';
+import { useConversationRealtimeSync } from '@/hooks/useRealtimeSync';
 import { useToast } from '@/hooks/useToast';
 import { formatISTTime } from '@/lib/ist';
 import { Avatar } from '@/components/ui/Avatar';
@@ -28,8 +28,6 @@ export function MessagesPage() {
   const [reportTarget, setReportTarget] = useState<{ msg?: ChatMessage } | null>(null);
   const mobileThreadOpen = Boolean(activeConvId);
 
-  useRealtimeSync(user?.id, activeConvId);
-
   const { data: conversations = [] } = useQuery({
     queryKey: ['conversations'],
     queryFn: () => wheegoApi.listConversations(),
@@ -38,6 +36,8 @@ export function MessagesPage() {
 
   const selectedConv =
     conversations.find((c) => c.id === activeConvId) ?? conversations[0] ?? null;
+
+  useConversationRealtimeSync(user?.id, selectedConv?.id);
 
   const { data: messages = [] } = useQuery({
     queryKey: ['messages', selectedConv?.id],
