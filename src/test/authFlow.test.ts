@@ -57,6 +57,7 @@ vi.mock('@/lib/supabase', () => ({
 }));
 
 import { wheegoApi } from '@/services/api';
+import { enterDemoSession, exitDemoSession, isRuntimeDemoActive, resetDemoState } from '@/lib/demo/engine';
 
 const sampleProfileRow = {
   id: 'd31939d4-70dd-4950-81da-7887309256b4',
@@ -81,6 +82,8 @@ const sampleProfileRow = {
 describe('Supabase Login & Profile Retrieval Flow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    exitDemoSession();
+    resetDemoState();
     mocks.profilesQuery.select.mockReturnValue(mocks.profilesQuery);
     mocks.profilesQuery.update.mockReturnValue(mocks.profilesQuery);
     mocks.profilesQuery.eq.mockReturnValue(mocks.profilesQuery);
@@ -291,5 +294,65 @@ describe('Supabase Login & Profile Retrieval Flow', () => {
 
     const loggedInProfile = await wheegoApi.login('aarav@jecrcu.edu.in', 'Password123');
     expect(loggedInProfile.id).toBe(sampleProfileRow.id);
+  });
+
+  it('supports Explore Demo Mode independently of Supabase, persists across refresh, and exits cleanly back to live auth', async () => {
+    expect(isRuntimeDemoActive()).toBe(false);
+    expect(wheegoApi.isDemoMode()).toBe(false);
+
+    // Enter demo mode without calling Supabase signUp/signIn/DB
+    const demoProfile = enterDemoSession('demo-user-aarav');
+    expect(demoProfile.isDemo).toBe(true);
+    expect(demoProfile.fullName).toContain('(Demo)');
+    expect(isRuntimeDemoActive()).toBe(true);
+    expect(wheegoApi.isDemoMode()).toBe(true);
+
+    // Simulated refresh: getSessionUser reads demo state without touching Supabase
+    const refreshed = await wheegoApi.getSessionUser();
+    expect(refreshed?.id).toBe('demo-user-aarav');
+    expect(mocks.auth.getUser).not.toHaveBeenCalled();
+    expect(mocks.from).not.toHaveBeenCalled();
+
+    // Demo rides, conversations (including locked), and notifications work locally
+    const rides = await wheegoApi.listRides();
+    const statuses = new Set(rides.map((r) => r.status));
+    expect(statuses.has('ACTIVE')).toBe(true);
+    expect(statuses.has('FULL')).toBe(true);
+    expect(statuses.has('EXPIRED')).toBe(true);
+    expect(statuses.has('COMPLETED')).toBe(true);
+    expect(statuses.has('CANCELLED')).toBe(true);
+
+    const conversations = await wheegoApi.listConversations();
+    expect(conversations.some((c) => c.status === 'LOCKED')).toBe(true);
+
+    const notifications = await wheegoApi.listNotifications();
+    expect(notifications.length).toBeGreaterThan(0);
+    expect(mocks.from).not.toHaveBeenCalled();
+    expect(mocks.auth.signUp).not.toHaveBeenCalled();
+
+    // Logout exits demo mode without calling supabase.auth.signOut
+    await wheegoApi.logout();
+    expect(isRuntimeDemoActive()).toBe(false);
+    expect(wheegoApi.isDemoMode()).toBe(false);
+    expect(mocks.auth.signOut).not.toHaveBeenCalled();
+
+    // Real Supabase login works again immediately after exiting demo mode
+    mocks.auth.signInWithPassword.mockResolvedValue({
+      data: {
+        user: { id: sampleProfileRow.id },
+        session: { access_token: 'real-token', refresh_token: 'real-refresh' },
+      },
+      error: null,
+    });
+    mocks.auth.getSession.mockResolvedValue({
+      data: { session: { access_token: 'real-token', refresh_token: 'real-refresh' } },
+      error: null,
+    });
+    mocks.profilesQuery.maybeSingle.mockResolvedValue({ data: sampleProfileRow, error: null });
+    mocks.adminUsersQuery.maybeSingle.mockResolvedValue({ data: null, error: null });
+
+    const realUser = await wheegoApi.login('aarav@jecrcu.edu.in', 'Password123');
+    expect(realUser.isDemo).toBe(false);
+    expect(mocks.auth.signInWithPassword).toHaveBeenCalledTimes(1);
   });
 });

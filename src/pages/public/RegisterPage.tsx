@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Upload } from 'lucide-react';
 import { registerSchema, type RegisterFormValues } from '@/lib/validation';
 import { wheegoApi } from '@/services/api';
+import { hasSupabaseConfig } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { PublicNavbar } from '@/components/layout/PublicNavbar';
@@ -16,7 +17,7 @@ import { OtpInput } from '@/components/auth/OtpInput';
 
 export function RegisterPage() {
   const navigate = useNavigate();
-  const { refreshUser } = useAuth();
+  const { refreshUser, enterDemoMode, isDemoMode, logout } = useAuth();
   const { toast } = useToast();
 
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
@@ -43,6 +44,9 @@ export function RegisterPage() {
   const onSubmit = async (values: RegisterFormValues) => {
     setServerError(null);
     try {
+      if (hasSupabaseConfig && isDemoMode) {
+        await logout();
+      }
       const res = await wheegoApi.register({
         ...values,
         avatarFile,
@@ -248,12 +252,26 @@ export function RegisterPage() {
                 </form>
               )}
 
-              <p className="mt-4 text-center text-xs text-[#8E8E9B]">
-                Already registered?{' '}
-                <Link to="/login" className="font-semibold text-[#FF7996] hover:underline">
-                  Sign in
-                </Link>
-              </p>
+              <div className="mt-4 space-y-3 border-t border-[#30303A]/70 pt-4 text-center">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  onClick={async () => {
+                    await enterDemoMode('demo-user-aarav');
+                    navigate('/dashboard');
+                  }}
+                >
+                  Explore Whee-Go Demo (No Email Required)
+                </Button>
+                <p className="text-xs text-[#8E8E9B]">
+                  Already registered?{' '}
+                  <Link to="/login" className="font-semibold text-[#FF7996] hover:underline">
+                    Sign in
+                  </Link>
+                </p>
+              </div>
             </CardContent>
           </Card>
         </div>

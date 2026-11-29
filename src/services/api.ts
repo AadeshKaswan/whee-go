@@ -1,5 +1,5 @@
 import { supabase, hasSupabaseConfig } from '@/lib/supabase';
-import { demoEngine, toPublicMember } from '@/lib/demo/engine';
+import { demoEngine, exitDemoSession, isRuntimeDemoActive, toPublicMember } from '@/lib/demo/engine';
 import type {
   AccountStatus,
   AccountType,
@@ -134,11 +134,11 @@ async function uploadUserAvatar(userId: string, file: File): Promise<string | nu
 
 export const wheegoApi = {
   isDemoMode(): boolean {
-    return !hasSupabaseConfig;
+    return !hasSupabaseConfig || isRuntimeDemoActive();
   },
 
   async getSessionUser(): Promise<UserProfile | null> {
-    if (!supabase) return demoEngine.getCurrentUser();
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.getCurrentUser();
 
     const { data: sessionData } = await supabase.auth.getSession();
     if (!sessionData.session) return null;
@@ -150,7 +150,7 @@ export const wheegoApi = {
   },
 
   async login(email: string, password: string): Promise<UserProfile> {
-    if (!supabase) return demoEngine.login(email, password);
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.login(email, password);
 
     const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (error || !data.user) throw new Error(error?.message ?? 'Login failed');
@@ -188,7 +188,7 @@ export const wheegoApi = {
     designation?: string;
     avatarFile?: File | null;
   }): Promise<{ user: UserProfile | null; requiresEmailOtp: boolean }> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       const avatarDataUrl = input.avatarFile ? await fileToDataUrl(input.avatarFile) : null;
       const user = demoEngine.register({ ...input, avatarDataUrl });
       return { user, requiresEmailOtp: false };
@@ -234,7 +234,7 @@ export const wheegoApi = {
     token: string,
     avatarFile?: File | null
   ): Promise<UserProfile | null> {
-    if (!supabase) return demoEngine.getCurrentUser();
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.getCurrentUser();
     const { data, error } = await supabase.auth.verifyOtp({
       email: email.trim().toLowerCase(),
       token: token.trim(),
@@ -256,13 +256,13 @@ export const wheegoApi = {
   },
 
   async resendSignupOtp(email: string): Promise<void> {
-    if (!supabase) return;
+    if (isRuntimeDemoActive() || !supabase) return;
     const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim() });
     if (error) throw new Error(error.message);
   },
 
   async sendPasswordReset(email: string): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       // Demo mode intentionally explains password reset requires live Supabase Auth email provider
       throw new Error('Password reset emails require a live Supabase Auth connection. In Demo Mode, use the quick demo switcher or preset credentials.');
     }
@@ -273,7 +273,7 @@ export const wheegoApi = {
   },
 
   async updatePassword(newPassword: string): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       throw new Error('Password changes require a live Supabase Auth connection.');
     }
     const { error } = await supabase.auth.updateUser({ password: newPassword });
@@ -281,15 +281,15 @@ export const wheegoApi = {
   },
 
   async logout(): Promise<void> {
-    if (!supabase) {
-      demoEngine.logout();
+    if (isRuntimeDemoActive() || !supabase) {
+      exitDemoSession();
       return;
     }
     await supabase.auth.signOut();
   },
 
   async submitVerificationId(file: File): Promise<VerificationDocument> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       const dataUrl = await fileToDataUrl(file);
       return demoEngine.submitVerificationDocument(dataUrl, file.name);
     }
@@ -326,7 +326,7 @@ export const wheegoApi = {
   },
 
   async getMyVerificationDocs(): Promise<VerificationDocument[]> {
-    if (!supabase) return demoEngine.getMyVerificationDocs();
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.getMyVerificationDocs();
     const { data: authData } = await supabase.auth.getUser();
     if (!authData.user) return [];
 
@@ -358,7 +358,7 @@ export const wheegoApi = {
   },
 
   async listRides(): Promise<RideRequest[]> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       const current = demoEngine.getCurrentUser();
       return demoEngine.listRides(current?.id ?? null);
     }
@@ -430,7 +430,7 @@ export const wheegoApi = {
   },
 
   async getRideById(rideId: string): Promise<RideRequest | null> {
-    if (!supabase) return demoEngine.getRideById(rideId);
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.getRideById(rideId);
     const all = await this.listRides();
     return all.find((r) => r.id === rideId) ?? null;
   },
@@ -444,7 +444,7 @@ export const wheegoApi = {
     transportPreference: TransportPreference;
     additionalMessage?: string;
   }): Promise<RideRequest> {
-    if (!supabase) return demoEngine.createRide(input);
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.createRide(input);
 
     const { data: authData } = await supabase.auth.getUser();
     if (!authData.user) throw new Error('Authentication required');
@@ -476,7 +476,7 @@ export const wheegoApi = {
     rideId: string,
     patch: Partial<Pick<RideRequest, 'startingLocation' | 'destination' | 'departureAt' | 'transportPreference' | 'additionalMessage'>>
   ): Promise<RideRequest> {
-    if (!supabase) return demoEngine.updateRide(rideId, patch);
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.updateRide(rideId, patch);
 
     const dbPatch: Record<string, unknown> = {};
     if (patch.startingLocation !== undefined) dbPatch.starting_location = patch.startingLocation;
@@ -493,7 +493,7 @@ export const wheegoApi = {
   },
 
   async expressInterest(rideId: string): Promise<RideInterest> {
-    if (!supabase) return demoEngine.expressInterest(rideId);
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.expressInterest(rideId);
     const { data, error } = await supabase.rpc('create_ride_interest', { p_ride_id: rideId });
     if (error || !data) throw new Error(error?.message ?? 'Failed to send interest request');
     return {
@@ -507,14 +507,14 @@ export const wheegoApi = {
   },
 
   async acceptInterest(interestId: string): Promise<string> {
-    if (!supabase) return demoEngine.acceptInterest(interestId);
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.acceptInterest(interestId);
     const { data, error } = await supabase.rpc('accept_ride_interest', { p_interest_id: interestId });
     if (error || !data) throw new Error(error?.message ?? 'Failed to accept request');
     return String(data);
   },
 
   async declineInterest(interestId: string): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       demoEngine.declineInterest(interestId);
       return;
     }
@@ -523,7 +523,7 @@ export const wheegoApi = {
   },
 
   async withdrawInterest(interestId: string): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       demoEngine.withdrawInterest(interestId);
       return;
     }
@@ -532,7 +532,7 @@ export const wheegoApi = {
   },
 
   async completeRide(rideId: string): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       demoEngine.completeRide(rideId);
       return;
     }
@@ -541,7 +541,7 @@ export const wheegoApi = {
   },
 
   async cancelRide(rideId: string): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       demoEngine.cancelRide(rideId);
       return;
     }
@@ -550,7 +550,7 @@ export const wheegoApi = {
   },
 
   async listRideInterests(rideId: string): Promise<RideInterest[]> {
-    if (!supabase) return demoEngine.listRideInterests(rideId);
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.listRideInterests(rideId);
     const { data, error } = await supabase
       .from('ride_interests')
       .select('*')
@@ -577,7 +577,7 @@ export const wheegoApi = {
   },
 
   async listMyInterests(): Promise<RideInterest[]> {
-    if (!supabase) return demoEngine.listMyInterests();
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.listMyInterests();
     const { data: authData } = await supabase.auth.getUser();
     if (!authData.user) return [];
     const { data, error } = await supabase
@@ -600,7 +600,7 @@ export const wheegoApi = {
   },
 
   async listMyConnections(): Promise<Connection[]> {
-    if (!supabase) return demoEngine.listMyConnections();
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.listMyConnections();
     const { data: authData } = await supabase.auth.getUser();
     if (!authData.user) return [];
     const { data, error } = await supabase
@@ -638,7 +638,7 @@ export const wheegoApi = {
   },
 
   async listConversations(): Promise<Conversation[]> {
-    if (!supabase) return demoEngine.listConversations();
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.listConversations();
     const { data: authData } = await supabase.auth.getUser();
     if (!authData.user) return [];
 
@@ -709,7 +709,7 @@ export const wheegoApi = {
   },
 
   async getMessages(conversationId: string): Promise<ChatMessage[]> {
-    if (!supabase) return demoEngine.getMessages(conversationId);
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.getMessages(conversationId);
     const { data, error } = await supabase
       .from('messages')
       .select('*')
@@ -727,7 +727,7 @@ export const wheegoApi = {
   },
 
   async sendMessage(conversationId: string, content: string): Promise<ChatMessage> {
-    if (!supabase) return demoEngine.sendMessage(conversationId, content);
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.sendMessage(conversationId, content);
     const { data: authData } = await supabase.auth.getUser();
     if (!authData.user) throw new Error('Authentication required');
     const { data, error } = await supabase
@@ -751,7 +751,7 @@ export const wheegoApi = {
   },
 
   async markConversationRead(conversationId: string): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       demoEngine.markConversationRead(conversationId);
       return;
     }
@@ -766,7 +766,7 @@ export const wheegoApi = {
   },
 
   async listNotifications(): Promise<AppNotification[]> {
-    if (!supabase) return demoEngine.listNotifications();
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.listNotifications();
     const { data, error } = await supabase
       .from('notifications')
       .select('*')
@@ -786,7 +786,7 @@ export const wheegoApi = {
   },
 
   async markNotificationRead(id: string): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       demoEngine.markNotificationRead(id);
       return;
     }
@@ -794,7 +794,7 @@ export const wheegoApi = {
   },
 
   async markAllNotificationsRead(): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       demoEngine.markAllNotificationsRead();
       return;
     }
@@ -811,7 +811,7 @@ export const wheegoApi = {
     sharePhoneWithConnections: boolean;
     avatarFile?: File | null;
   }): Promise<UserProfile> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       const avatarUrl = patch.avatarFile ? await fileToDataUrl(patch.avatarFile) : undefined;
       return demoEngine.updateOwnProfile({ ...patch, avatarUrl });
     }
@@ -869,7 +869,7 @@ export const wheegoApi = {
   },
 
   async submitReview(input: { rideId: string; reviewedUserId: string; rating: number; reviewContent?: string }): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       demoEngine.submitReview(input);
       return;
     }
@@ -886,7 +886,7 @@ export const wheegoApi = {
   },
 
   async listReviewsForUser(userId: string): Promise<Review[]> {
-    if (!supabase) return demoEngine.listReviewsForUser(userId);
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.listReviewsForUser(userId);
     const { data } = await supabase
       .from('reviews')
       .select('*')
@@ -910,7 +910,7 @@ export const wheegoApi = {
     category: string;
     description: string;
   }): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       demoEngine.submitReport(input);
       return;
     }
@@ -928,7 +928,7 @@ export const wheegoApi = {
   },
 
   async blockUser(targetUserId: string): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       demoEngine.blockUser(targetUserId);
       return;
     }
@@ -942,7 +942,7 @@ export const wheegoApi = {
   },
 
   async unblockUser(targetUserId: string): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       demoEngine.unblockUser(targetUserId);
       return;
     }
@@ -956,7 +956,7 @@ export const wheegoApi = {
   },
 
   async listBlockedUsers(): Promise<BlockedUser[]> {
-    if (!supabase) return demoEngine.listBlockedUsers();
+    if (isRuntimeDemoActive() || !supabase) return demoEngine.listBlockedUsers();
     const { data: authData } = await supabase.auth.getUser();
     if (!authData.user) return [];
     const { data } = await supabase.from('blocked_users').select('*').eq('blocker_id', authData.user.id);
@@ -974,7 +974,7 @@ export const wheegoApi = {
   },
 
   async submitFeedback(input: { category: FeedbackCategory; subject: string; message: string }): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       demoEngine.submitFeedback(input);
       return;
     }
@@ -990,7 +990,7 @@ export const wheegoApi = {
   },
 
   async askDriftAssistant(message: string): Promise<{ mode: 'ai' | 'faq-fallback'; reply: string }> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       return { mode: 'faq-fallback', reply: '' };
     }
     const { data, error } = await supabase.functions.invoke('drift-assistant', {
@@ -1017,7 +1017,7 @@ export const wheegoApi = {
     auditLogs: AuditLog[];
     settings: PlatformSettings;
   }> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       const d = demoEngine.adminGetAllData();
       return {
         ...d,
@@ -1143,7 +1143,7 @@ export const wheegoApi = {
   },
 
   async adminReviewVerification(docId: string, decision: 'VERIFIED' | 'REJECTED', reason?: string): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       demoEngine.adminReviewVerification(docId, decision, reason);
       return;
     }
@@ -1156,7 +1156,7 @@ export const wheegoApi = {
   },
 
   async adminSetAccountStatus(targetUserId: string, status: AccountStatus, notes?: string): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       demoEngine.adminSetAccountStatus(targetUserId, status, notes);
       return;
     }
@@ -1169,7 +1169,7 @@ export const wheegoApi = {
   },
 
   async adminUpdateReport(reportId: string, status: ReportStatus, notes: string): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       demoEngine.adminUpdateReport(reportId, status, notes);
       return;
     }
@@ -1187,7 +1187,7 @@ export const wheegoApi = {
   },
 
   async adminUpdateSettings(settings: PlatformSettings): Promise<void> {
-    if (!supabase) {
+    if (isRuntimeDemoActive() || !supabase) {
       demoEngine.adminUpdateSettings(settings);
       return;
     }

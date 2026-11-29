@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, type LoginFormValues } from '@/lib/validation';
 import { wheegoApi } from '@/services/api';
+import { hasSupabaseConfig } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { PublicNavbar } from '@/components/layout/PublicNavbar';
@@ -15,7 +16,7 @@ import { Button } from '@/components/ui/Button';
 export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { refreshUser, isDemoMode, switchDemoUser } = useAuth();
+  const { refreshUser, switchDemoUser, isDemoMode, logout } = useAuth();
   const { toast } = useToast();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -32,6 +33,9 @@ export function LoginPage() {
   const onSubmit = async (values: LoginFormValues) => {
     setServerError(null);
     try {
+      if (hasSupabaseConfig && isDemoMode) {
+        await logout();
+      }
       await wheegoApi.login(values.email, values.password);
       await refreshUser();
       toast({ title: 'Welcome back to Whee-Go', variant: 'success' });
@@ -107,12 +111,14 @@ export function LoginPage() {
                 </Button>
               </form>
 
-              {isDemoMode && (
-                <div className="border-t border-[#30303A]/70 pt-4">
-                  <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#FF7996]">
-                    Demo Quick Personas
-                  </p>
-                  <div className="grid gap-2">
+              <div className="border-t border-[#30303A]/70 pt-4">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-[#FF7996]">
+                  Explore Whee-Go Demo
+                </p>
+                <p className="mb-2.5 text-[11px] text-[#8E8E9B]">
+                  Enter immediately with isolated sample campus data—no registration or email OTP required.
+                </p>
+                <div className="grid gap-2">
                     <Button
                       type="button"
                       variant="secondary"
@@ -159,7 +165,6 @@ export function LoginPage() {
                     </Button>
                   </div>
                 </div>
-              )}
 
               <p className="pt-2 text-center text-xs text-[#8E8E9B]">
                 New to Whee-Go?{' '}

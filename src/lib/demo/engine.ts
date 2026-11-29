@@ -1,4 +1,5 @@
 import { createInitialDemoState, DEMO_ID_CARD_SVG, type DemoDatabaseState } from './seed';
+import { hasSupabaseConfig } from '@/lib/supabase';
 import type {
   AccountStatus,
   AccountType,
@@ -13,7 +14,40 @@ import type {
 } from '@/types/domain';
 
 const STORAGE_KEY = 'wheego_demo_db_v1';
+const DEMO_SESSION_FLAG_KEY = 'wheego_demo_session_active_v1';
 const CHANNEL_NAME = 'wheego_demo_sync_v1';
+
+export function isRuntimeDemoActive(): boolean {
+  if (!hasSupabaseConfig) return true;
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(DEMO_SESSION_FLAG_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function enterDemoSession(userId = 'demo-user-aarav'): UserProfile {
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(DEMO_SESSION_FLAG_KEY, 'true');
+    } catch {
+      // Ignore storage write errors in restricted environments
+    }
+  }
+  return demoEngine.loginAsDemoAccount(userId);
+}
+
+export function exitDemoSession(): void {
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.removeItem(DEMO_SESSION_FLAG_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+  demoEngine.logout();
+}
 
 type Listener = () => void;
 const listeners = new Set<Listener>();

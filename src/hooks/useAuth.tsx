@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { useQueryClient } from '@tanstack/react-query';
 import { wheegoApi } from '@/services/api';
 import { supabase, hasSupabaseConfig } from '@/lib/supabase';
-import { demoEngine, subscribeDemoStore } from '@/lib/demo/engine';
+import { demoEngine, enterDemoSession, isRuntimeDemoActive, subscribeDemoStore } from '@/lib/demo/engine';
 import type { UserProfile } from '@/types/domain';
 
 interface AuthContextValue {
@@ -11,6 +11,7 @@ interface AuthContextValue {
   isDemoMode: boolean;
   refreshUser: () => Promise<void>;
   logout: () => Promise<void>;
+  enterDemoMode: (userId?: string) => Promise<void>;
   switchDemoUser: (userId: string) => Promise<void>;
 }
 
@@ -19,11 +20,14 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isDemoMode, setIsDemoMode] = useState(() => !hasSupabaseConfig || isRuntimeDemoActive());
   const queryClient = useQueryClient();
   const refreshIdRef = useRef(0);
 
   const refreshUser = useCallback(async () => {
     const requestId = ++refreshIdRef.current;
+    const demoActive = !hasSupabaseConfig || isRuntimeDemoActive();
+    setIsDemoMode(demoActive);
     try {
       const profile = await wheegoApi.getSessionUser();
       if (requestId === refreshIdRef.current) {
@@ -43,8 +47,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     void refreshUser();
 
+    const unsubDemo = subscribeDemoStore(() => {
+      if (isRuntimeDemoActive()) {
+        setIsDemoMode(true);
+        setUser(demoEngine.getCurrentUser());
+        void queryClient.invalidateQueries();
+      }
+    });
+
     if (hasSupabaseConfig && supabase) {
       const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+        if (isRuntimeDemoActive()) return;
         if (event === 'SIGNED_OUT' || !session) {
           refreshIdRef.current += 1;
           setUser(null);
@@ -55,31 +68,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         void queryClient.invalidateQueries();
       });
       return () => {
+        unsubDemo();
         sub.subscription.unsubscribe();
       };
     }
 
-    const unsubDemo = subscribeDemoStore(() => {
-      setUser(demoEngine.getCurrentUser());
-      void queryClient.invalidateQueries();
-    });
     return unsubDemo;
   }, [queryClient, refreshUser]);
 
   const logout = useCallback(async () => {
     await wheegoApi.logout();
+    refreshIdRef.current += 1;
+    setIsDemoMode(!hasSupabaseConfig || isRuntimeDemoActive());
     setUser(null);
     queryClient.clear();
   }, [queryClient]);
 
-  const switchDemoUser = useCallback(
-    async (userId: string) => {
-      if (hasSupabaseConfig) return;
-      const profile = demoEngine.loginAsDemoAccount(userId);
+  const enterDemoMode = useCallback(
+    async (userId = 'demo-user-aarav') => {
+      refreshIdRef.current += 1;
+      const profile = enterDemoSession(userId);
+      setIsDemoMode(true);
       setUser(profile);
-      await queryClient.invalidateQueries();
+      setLoading(false);
+      queryClient.clear();
     },
     [queryClient]
+  );
+
+  const switchDemoUser = useCallback(
+    async (userId: string) => {
+      await enterDemoMode(userId);
+    },
+    [enterDemoMode]
   );
 
   return (
@@ -87,9 +108,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         user,
         loading,
-        isDemoMode: !hasSupabaseConfig,
+        isDemoMode,
         refreshUser,
         logout,
+        enterDemoMode,
         switchDemoUser,
       }}
     >

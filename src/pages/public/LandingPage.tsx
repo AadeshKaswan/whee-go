@@ -55,7 +55,7 @@ const FAQS = [
 ];
 
 export function LandingPage() {
-  const { user } = useAuth();
+  const { user, enterDemoMode } = useAuth();
   const navigate = useNavigate();
   const [selectedDest, setSelectedDest] = useState(POPULAR_DESTINATIONS[0].name);
   const [corridorView, setCorridorView] = useState<'art' | 'interactive'>('art');
@@ -148,6 +148,20 @@ export function LandingPage() {
                         Post a Journey
                       </Button>
                     </Link>
+                    {!user && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="lg"
+                        className="w-full border border-[#30303A]/80 text-[#FF7996] hover:bg-[#16161B] sm:w-auto"
+                        onClick={async () => {
+                          await enterDemoMode('demo-user-aarav');
+                          navigate('/dashboard');
+                        }}
+                      >
+                        Explore Whee-Go Demo
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>

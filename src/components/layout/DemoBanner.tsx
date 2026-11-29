@@ -1,11 +1,12 @@
-import { FlaskConical, RotateCcw } from 'lucide-react';
+import { FlaskConical, LogOut, RotateCcw } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { hasSupabaseConfig } from '@/lib/supabase';
 import { resetDemoState } from '@/lib/demo/engine';
 import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/useToast';
 
 export function DemoBanner() {
-  const { isDemoMode, user, switchDemoUser } = useAuth();
+  const { isDemoMode, user, switchDemoUser, logout } = useAuth();
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -17,8 +18,8 @@ export function DemoBanner() {
         <div className="flex items-center gap-2">
           <FlaskConical className="h-3.5 w-3.5 shrink-0 text-[#FF7996]" />
           <span className="text-[#C8C8D2]">
-            <strong className="font-bold text-[#FF7996]">Demo Mode:</strong>{' '}
-            Exploring with sample JECRC campus profiles and routes.
+            <strong className="font-bold text-[#FF7996]">DEMO MODE:</strong>{' '}
+            Exploring isolated sample JECRC campus data (not connected to production DB).
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -52,6 +53,19 @@ export function DemoBanner() {
             <RotateCcw className="h-3 w-3" />
             Reset Demo
           </button>
+          {hasSupabaseConfig && (
+            <button
+              type="button"
+              onClick={() => {
+                void logout();
+                toast({ title: 'Exited Demo Mode', description: 'Returned to live account mode.', variant: 'info' });
+              }}
+              className="inline-flex items-center gap-1 rounded-full border border-[#30303A]/85 bg-[#0B0B0E] px-3 py-1 text-xs font-semibold text-[#FF7996] transition-colors hover:border-[#F43F70] hover:bg-[#F43F70]/15"
+            >
+              <LogOut className="h-3 w-3" />
+              Exit Demo
+            </button>
+          )}
         </div>
       </div>
     </div>

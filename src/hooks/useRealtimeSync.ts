@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase, hasSupabaseConfig } from '@/lib/supabase';
-import { subscribeDemoStore } from '@/lib/demo/engine';
+import { isRuntimeDemoActive, subscribeDemoStore } from '@/lib/demo/engine';
 
 /**
  * Manages scoped Realtime subscriptions (or Demo BroadcastChannel sync)
@@ -13,7 +13,7 @@ export function useRealtimeSync(userId: string | undefined, activeConversationId
   useEffect(() => {
     if (!userId) return;
 
-    if (!hasSupabaseConfig || !supabase) {
+    if (isRuntimeDemoActive() || !hasSupabaseConfig || !supabase) {
       const unsub = subscribeDemoStore(() => {
         void queryClient.invalidateQueries({ queryKey: ['rides'] });
         void queryClient.invalidateQueries({ queryKey: ['notifications'] });
