@@ -74,6 +74,55 @@ function mapPublicProfile(row: Record<string, unknown>): PublicMemberProfile {
   };
 }
 
+async function ensureActiveSession(
+  session: { access_token: string; refresh_token: string } | null
+): Promise<void> {
+  if (!supabase) return;
+  if (!session?.access_token || !session?.refresh_token) {
+    await supabase.auth.signOut();
+    throw new Error('Authentication session unavailable after sign-in. Please try again.');
+  }
+
+  const { data: currentSession } = await supabase.auth.getSession();
+  if (currentSession.session?.access_token !== session.access_token) {
+    const { error: setErr } = await supabase.auth.setSession({
+      access_token: session.access_token,
+      refresh_token: session.refresh_token,
+    });
+    if (setErr) {
+      await supabase.auth.signOut();
+      throw new Error(`Failed to persist authentication session: ${setErr.message}`);
+    }
+  }
+}
+
+async function fetchProfileByUserId(userId: string): Promise<UserProfile | null> {
+  if (!supabase) return null;
+
+  const { data: profileRow, error: profErr } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (profErr) {
+    throw new Error(`Failed to load member profile: ${profErr.message}`);
+  }
+  if (!profileRow) return null;
+
+  const { data: adminRow, error: adminErr } = await supabase
+    .from('admin_users')
+    .select('role')
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (adminErr) {
+    throw new Error(`Failed to verify member role: ${adminErr.message}`);
+  }
+
+  return mapSupabaseProfile(profileRow, adminRow);
+}
+
 export const wheegoApi = {
   isDemoMode(): boolean {
     return !hasSupabaseConfig;
@@ -82,24 +131,13 @@ export const wheegoApi = {
   async getSessionUser(): Promise<UserProfile | null> {
     if (!supabase) return demoEngine.getCurrentUser();
 
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData.session) return null;
+
     const { data: authData, error } = await supabase.auth.getUser();
     if (error || !authData.user) return null;
 
-    const { data: profileRow, error: profErr } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', authData.user.id)
-      .single();
-
-    if (profErr || !profileRow) return null;
-
-    const { data: adminRow } = await supabase
-      .from('admin_users')
-      .select('role')
-      .eq('user_id', authData.user.id)
-      .maybeSingle();
-
-    return mapSupabaseProfile(profileRow, adminRow);
+    return fetchProfileByUserId(authData.user.id);
   },
 
   async login(email: string, password: string): Promise<UserProfile> {
@@ -107,8 +145,21 @@ export const wheegoApi = {
 
     const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (error || !data.user) throw new Error(error?.message ?? 'Login failed');
-    const profile = await this.getSessionUser();
-    if (!profile) throw new Error('Member profile not found');
+
+    await ensureActiveSession(data.session);
+
+    let profile: UserProfile | null;
+    try {
+      profile = await fetchProfileByUserId(data.user.id);
+    } catch (err) {
+      await supabase.auth.signOut();
+      throw err;
+    }
+
+    if (!profile) {
+      await supabase.auth.signOut();
+      throw new Error('Member profile not found');
+    }
     if (profile.accountStatus === 'SUSPENDED') {
       await supabase.auth.signOut();
       throw new Error('Your account has been suspended by an administrator.');
@@ -184,18 +235,26 @@ export const wheegoApi = {
     if (insertErr) throw new Error(insertErr.message);
 
     const requiresEmailOtp = !data.session;
-    const profile = requiresEmailOtp ? null : await this.getSessionUser();
+    let profile: UserProfile | null = null;
+    if (!requiresEmailOtp && data.session) {
+      await ensureActiveSession(data.session);
+      profile = await fetchProfileByUserId(data.user.id);
+    }
     return { user: profile, requiresEmailOtp };
   },
 
   async verifyEmailOtp(email: string, token: string): Promise<UserProfile | null> {
     if (!supabase) return demoEngine.getCurrentUser();
-    const { error } = await supabase.auth.verifyOtp({
+    const { data, error } = await supabase.auth.verifyOtp({
       email: email.trim(),
       token: token.trim(),
       type: 'signup',
     });
     if (error) throw new Error(error.message);
+    if (data.session && data.user) {
+      await ensureActiveSession(data.session);
+      return fetchProfileByUserId(data.user.id);
+    }
     return this.getSessionUser();
   },
 

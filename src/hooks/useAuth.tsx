@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { wheegoApi } from '@/services/api';
 import { supabase, hasSupabaseConfig } from '@/lib/supabase';
@@ -20,15 +20,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const queryClient = useQueryClient();
+  const refreshIdRef = useRef(0);
 
   const refreshUser = useCallback(async () => {
+    const requestId = ++refreshIdRef.current;
     try {
       const profile = await wheegoApi.getSessionUser();
-      setUser(profile);
+      if (requestId === refreshIdRef.current) {
+        setUser(profile);
+      }
     } catch {
-      setUser(null);
+      if (requestId === refreshIdRef.current) {
+        setUser(null);
+      }
     } finally {
-      setLoading(false);
+      if (requestId === refreshIdRef.current) {
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -36,8 +44,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     void refreshUser();
 
     if (hasSupabaseConfig && supabase) {
-      const { data: sub } = supabase.auth.onAuthStateChange(() => {
-        void refreshUser();
+      const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_OUT' || !session) {
+          refreshIdRef.current += 1;
+          setUser(null);
+          setLoading(false);
+        } else {
+          void refreshUser();
+        }
         void queryClient.invalidateQueries();
       });
       return () => {
