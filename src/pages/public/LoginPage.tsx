@@ -45,7 +45,7 @@ export function LoginPage() {
     <div className="min-h-[100dvh] bg-[#0B0B0E] text-[#F7F4F5]">
       <PublicNavbar />
       <main className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 pb-24 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <div className="hidden rounded-3xl border border-[#30303A]/75 bg-[#16161B] p-8 text-[#F7F4F5] shadow-card lg:col-span-6 lg:block">
+        <div className="animate-scale-in hidden rounded-3xl border border-[#30303A]/75 bg-[#16161B] p-8 text-[#F7F4F5] shadow-card lg:col-span-6 lg:block">
           <span className="inline-block rounded-full border border-[#30303A]/80 bg-[#0B0B0E] px-3 py-1 text-xs font-semibold text-[#FF7996]">
             JECRC Community Access
           </span>
@@ -61,7 +61,7 @@ export function LoginPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-6">
+        <div className="animate-fade-up lg:col-span-6">
           <div className="mb-5">
             <h1 className="font-heading text-3xl font-bold text-[#F7F4F5]">Member Sign In</h1>
             <p className="mt-1 text-sm text-[#8E8E9B]">

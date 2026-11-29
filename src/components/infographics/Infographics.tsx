@@ -1,31 +1,36 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { StepWorkflowArtwork } from '@/components/illustrations/Illustrations';
 import type { RideStatus, VerificationStatus } from '@/types/domain';
 
 /* ============================================================================
- * INFOGRAPHIC A — How Whee-Go Works (4-Stage Minimal Flow)
+ * INFOGRAPHIC A — How Whee-Go Works (4-Stage Illustrated Flow)
  * ========================================================================== */
 const HOW_STEPS = [
   {
     num: '01',
+    art: 'verify' as const,
     title: 'Verify campus ID',
     desc: 'Upload your JECRC student or faculty ID once.',
     accent: 'bg-[#F43F70]/14 text-[#FF7996]',
   },
   {
     num: '02',
+    art: 'route' as const,
     title: 'Pick a route',
     desc: 'Browse live rides or post your departure in IST.',
     accent: 'bg-[#22222A] text-[#F7F4F5]',
   },
   {
     num: '03',
+    art: 'request' as const,
     title: 'Request a seat',
     desc: 'Send an interest request within group capacity.',
     accent: 'bg-[#F43F70]/14 text-[#FF7996]',
   },
   {
     num: '04',
+    art: 'chat' as const,
     title: 'Chat and meet',
     desc: 'Agree on your pickup spot in private 1:1 chat.',
     accent: 'bg-[#F43F70] text-[#F7F4F5]',
@@ -42,6 +47,7 @@ export function HowItWorksInfographic() {
         aria-hidden="true"
       >
         <path
+          id="how-connector-curve"
           d="M90 22C240 8 340 36 540 22C740 8 850 36 1010 22"
           stroke="#F43F70"
           strokeOpacity="0.4"
@@ -49,6 +55,11 @@ export function HowItWorksInfographic() {
           strokeDasharray="6 6"
           strokeLinecap="round"
         />
+        <circle r="4.5" fill="#FF7996">
+          <animateMotion dur="5s" repeatCount="indefinite">
+            <mpath href="#how-connector-curve" />
+          </animateMotion>
+        </circle>
         <circle cx="90" cy="22" r="5.5" fill="#F43F70" />
         <circle cx="395" cy="24" r="5.5" fill="#FF7996" />
         <circle cx="705" cy="20" r="5.5" fill="#F7F4F5" />
@@ -59,16 +70,17 @@ export function HowItWorksInfographic() {
         {HOW_STEPS.map((s) => (
           <div
             key={s.num}
-            className="flex flex-col justify-between rounded-2xl border border-[#30303A]/75 bg-[#16161B] p-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F43F70]/45"
+            className="group flex flex-col justify-between rounded-2xl border border-[#30303A]/75 bg-[#16161B] p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F43F70]/45"
           >
             <div>
-              <div className="flex items-center justify-between">
+              <div className="mb-3 flex items-center justify-between">
                 <span className={cn('rounded-full px-3 py-1 font-heading text-xs font-semibold', s.accent)}>
                   {s.num}
                 </span>
-                <span className="h-2 w-2 rounded-full bg-[#F43F70]/60" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-full bg-[#F43F70]/60 transition-transform group-hover:scale-125" aria-hidden="true" />
               </div>
-              <h3 className="mt-4 font-heading text-lg font-bold tracking-tight text-[#F7F4F5]">{s.title}</h3>
+              <StepWorkflowArtwork step={s.art} className="mb-3.5" />
+              <h3 className="font-heading text-lg font-bold tracking-tight text-[#F7F4F5]">{s.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-[#8E8E9B]">{s.desc}</p>
             </div>
           </div>
@@ -330,7 +342,7 @@ export function PersonalActivityTimeline({
  * INFOGRAPHIC G — Interactive Night Jaipur Corridor Showcase
  * ========================================================================== */
 const SCHEMATIC_NODES = [
-  { id: 'jecrc', label: 'JECRC University', shortLabel: 'JECRC', x: 96, y: 175, labelPos: 'bottom' as const, sample: 'Campus Main Gate Hub', eta: 'Origin', mode: 'All rides', color: '#F7F4F5' },
+  { id: 'jecrc', label: 'JECRC University', shortLabel: 'JECRC', x: 96, y: 175, labelPos: 'bottom' as const, sample: 'Campus Main Gate Hub', eta: 'Origin', mode: 'All rides', color: 'var(--ill-ink)' },
   { id: 'airport', label: 'Jaipur Airport', shortLabel: 'Airport', x: 280, y: 235, labelPos: 'bottom' as const, sample: 'Sanganer Terminal Corridor', eta: '~25 min', mode: 'Cab / Auto', color: '#FF7996' },
   { id: 'station', label: 'Jaipur Railway Station', shortLabel: 'Railway Stn', x: 470, y: 112, labelPos: 'top' as const, sample: 'Central Rail & Metro Link', eta: '~40 min', mode: 'Cab / Carpool', color: '#F43F70' },
   { id: 'sindhi', label: 'Sindhi Camp Bus Stand', shortLabel: 'Sindhi Camp', x: 640, y: 215, labelPos: 'bottom' as const, sample: 'Intercity Express Hub', eta: '~45 min', mode: 'Shared Cab', color: '#FF7996' },
@@ -359,8 +371,20 @@ export function SchematicJaipurRouteMap({
 
         <div className="grid items-center gap-6 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <svg viewBox="0 0 880 320" fill="none" className="h-auto w-full rounded-2xl border border-[#30303A]/70 bg-[#0B0B0E] p-2">
-              <g stroke="#1C1C22">
+            <svg
+              viewBox="0 0 880 320"
+              fill="none"
+              className="h-auto w-full rounded-2xl border border-[#30303A]/70 p-2"
+              style={{ backgroundColor: 'var(--ill-bg)' }}
+            >
+              <defs>
+                <path
+                  id="schematic-corridor-path"
+                  d="M96 175C165 225 220 240 280 235C360 228 400 130 470 112C545 96 585 215 640 215C700 215 735 125 780 105"
+                />
+              </defs>
+
+              <g stroke="var(--ill-grid)">
                 <line x1="0" y1="78" x2="880" y2="78" />
                 <line x1="0" y1="156" x2="880" y2="156" />
                 <line x1="0" y1="234" x2="880" y2="234" />
@@ -369,27 +393,61 @@ export function SchematicJaipurRouteMap({
                 <line x1="660" y1="0" x2="660" y2="320" />
               </g>
 
-              <path
-                d="M96 175C165 225 220 240 280 235C360 228 400 130 470 112C545 96 585 215 640 215C700 215 735 125 780 105"
+              {/* Topographic Concentric Origin & Landmark Halos */}
+              <circle cx="96" cy="175" r="46" stroke="var(--ill-border)" strokeOpacity="0.45" strokeDasharray="3 5" />
+              <circle cx="780" cy="105" r="48" stroke="#F43F70" strokeOpacity="0.2" strokeDasharray="3 5" />
+
+              {/* Architectural Monument Silhouettes Positioned Opposite Each Hub's Label */}
+              {/* JECRC Gate & Dome above (96, 175) — label is bottom */}
+              <path d="M74 156V138H86V128H106V138H118V156Z" fill="var(--ill-iso-left)" stroke="var(--ill-border)" strokeWidth="0.9" />
+              <line x1="68" y1="156" x2="124" y2="156" stroke="var(--ill-border)" strokeWidth="1" />
+
+              {/* Airport Wing & Control Tower above (280, 235) — label is bottom */}
+              <path d="M254 216L280 202L306 216Z" fill="var(--ill-card-2)" stroke="var(--ill-border)" strokeWidth="0.9" />
+              <line x1="250" y1="216" x2="310" y2="216" stroke="var(--ill-border)" strokeWidth="1" />
+
+              {/* Railway Station Clock Pavilion below (470, 112) — label is top */}
+              <path d="M446 164V142H460V132H480V142H494V164Z" fill="var(--ill-stone-top)" stroke="var(--ill-stone-arch)" strokeWidth="0.9" />
+              <circle cx="470" cy="144" r="4" fill="var(--ill-card)" stroke="#F43F70" strokeWidth="1" />
+
+              {/* Sindhi Camp Bus Bays above (640, 215) — label is bottom */}
+              <path d="M618 196V180H662V196Z" fill="var(--ill-card-2)" stroke="var(--ill-border)" strokeWidth="0.9" />
+              <line x1="614" y1="196" x2="666" y2="196" stroke="var(--ill-border)" strokeWidth="1" />
+
+              {/* Hawa Mahal Jharokha Silhouette below (780, 105) — label is top */}
+              <path d="M756 162V144H768V134C768 128 792 128 792 134V144H804V162Z" fill="var(--ill-stone-top)" stroke="var(--ill-stone-arch)" strokeWidth="0.9" />
+
+              <use
+                href="#schematic-corridor-path"
                 stroke="#F43F70"
-                strokeOpacity="0.16"
+                strokeOpacity="0.18"
                 strokeWidth="16"
                 strokeLinecap="round"
               />
-              <path
-                d="M96 175C165 225 220 240 280 235C360 228 400 130 470 112C545 96 585 215 640 215C700 215 735 125 780 105"
+              <use
+                href="#schematic-corridor-path"
                 stroke="#F43F70"
                 strokeWidth="5"
                 strokeLinecap="round"
               />
-              <path
-                d="M96 175C165 225 220 240 280 235C360 228 400 130 470 112C545 96 585 215 640 215C700 215 735 125 780 105"
-                stroke="#F7F4F5"
+              <use
+                href="#schematic-corridor-path"
+                stroke="var(--ill-ink)"
                 strokeWidth="1.8"
                 strokeDasharray="8 10"
                 strokeLinecap="round"
                 className="animate-route-dash"
               />
+
+              {/* Live Moving Telemetry Probe */}
+              <g>
+                <animateMotion dur="7s" repeatCount="indefinite" rotate="auto">
+                  <mpath href="#schematic-corridor-path" />
+                </animateMotion>
+                <rect x="-12" y="-6" width="24" height="12" rx="6" fill="var(--ill-car-top)" stroke="var(--ill-bg)" strokeWidth="1.2" />
+                <rect x="-4" y="-3.5" width="9" height="7" rx="2" fill="var(--ill-car-glass)" />
+                <circle cx="-8" cy="0" r="1.8" fill="#F43F70" />
+              </g>
 
               {SCHEMATIC_NODES.map((node) => {
                 const isSelected = node.id === activeId;
@@ -403,21 +461,23 @@ export function SchematicJaipurRouteMap({
                     }}
                   >
                     {isSelected && (
-                      <circle cx={node.x} cy={node.y} r="22" fill="#F43F70" fillOpacity="0.22" />
+                      <circle cx={node.x} cy={node.y} r="22" fill="#F43F70" fillOpacity="0.22">
+                        <animate attributeName="r" values="18;26;18" dur="2.6s" repeatCount="indefinite" />
+                      </circle>
                     )}
                     <circle
                       cx={node.x}
                       cy={node.y}
                       r={isSelected ? 13 : 10}
                       fill={isSelected ? '#F43F70' : node.color}
-                      stroke="#0B0B0E"
+                      stroke="var(--ill-bg)"
                       strokeWidth="3.5"
                     />
                     <text
                       x={node.x}
                       y={node.labelPos === 'top' ? node.y - 24 : node.y + 32}
                       textAnchor="middle"
-                      fill="#F7F4F5"
+                      fill="var(--ill-ink)"
                       fontFamily="Outfit, sans-serif"
                       fontSize="13.5"
                       fontWeight="600"

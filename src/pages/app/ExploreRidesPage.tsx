@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, SlidersHorizontal, PlusCircle, LayoutGrid, Map as MapIcon } from 'lucide-react';
@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Reveal } from '@/components/ui/Motion';
 import type { RideRequest } from '@/types/domain';
 
 const PAGE_SIZE = 6;
@@ -34,6 +35,24 @@ export function ExploreRidesPage() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [busyRideId, setBusyRideId] = useState<string | null>(null);
   const [reportingRide, setReportingRide] = useState<RideRequest | null>(null);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      e.preventDefault();
+      searchInputRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const todayIst = getISTDateString();
+  const activeFilterCount =
+    (dateFilter ? 1 : 0) + (roleFilter !== 'all' ? 1 : 0) + (!spaceOnly ? 1 : 0);
 
   const { data: rides = [], isLoading } = useQuery({
     queryKey: ['rides'],
@@ -175,17 +194,46 @@ export function ExploreRidesPage() {
         </div>
       </div>
 
-      {/* Prominent Search Composition */}
+      {/* Prominent Search & Mobile-First Corridor Filter Rail */}
       <Card>
-        <CardContent className="space-y-4 p-5">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12">
-            <div className="relative sm:col-span-2 lg:col-span-4">
+        <CardContent className="space-y-3.5 p-4 sm:p-5">
+          <div className="flex items-center gap-2 md:hidden">
+            <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#FF7996]" />
               <input
                 type="search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search destination, starting point, or landmark..."
+                placeholder="Destination or landmark..."
+                aria-label="Search rides on mobile"
+                className="h-11 w-full rounded-xl border border-[#30303A]/85 bg-[#0B0B0E] pl-10 pr-3 text-sm text-[#F7F4F5] placeholder:text-[#8E8E9B] shadow-sm focus-visible:border-[#F43F70] focus-visible:outline-none"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              aria-expanded={mobileFiltersOpen}
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[#30303A]/85 bg-[#0B0B0E] px-3.5 text-xs font-semibold text-[#F7F4F5]"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#FF7996]" />
+              Filters
+              {activeFilterCount > 0 && (
+                <span className="rounded-full bg-[#F43F70] px-1.5 py-0.5 text-[10px] font-bold text-[#F7F4F5]">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+          </div>
+
+          <div className={`${mobileFiltersOpen ? 'grid' : 'hidden'} gap-3 sm:grid-cols-2 md:grid lg:grid-cols-12`}>
+            <div className="relative hidden sm:col-span-2 md:block lg:col-span-4">
+              <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#FF7996]" />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search destination or landmark... (Press /)"
                 aria-label="Search rides"
                 className="h-11 w-full rounded-xl border border-[#30303A]/85 bg-[#0B0B0E] pl-10 pr-3 text-sm text-[#F7F4F5] placeholder:text-[#8E8E9B] shadow-sm focus-visible:border-[#F43F70] focus-visible:outline-none"
               />
@@ -226,6 +274,31 @@ export function ExploreRidesPage() {
                 <option value="expiring">Expiring Soon</option>
               </select>
             </div>
+          </div>
+
+          {/* One-tap Campus Corridor Quick Filter Chips */}
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
+            {[
+              { label: 'All Corridors', active: !searchTerm && !dateFilter, onSelect: () => { setSearchTerm(''); setDateFilter(''); } },
+              { label: 'Airport', active: searchTerm.toLowerCase() === 'airport', onSelect: () => setSearchTerm('Airport') },
+              { label: 'Railway Station', active: searchTerm.toLowerCase() === 'railway station', onSelect: () => setSearchTerm('Railway Station') },
+              { label: 'Sindhi Camp', active: searchTerm.toLowerCase() === 'sindhi camp', onSelect: () => setSearchTerm('Sindhi Camp') },
+              { label: 'Old City', active: searchTerm.toLowerCase() === 'hawa mahal', onSelect: () => setSearchTerm('Hawa Mahal') },
+              { label: 'Departing Today', active: dateFilter === todayIst, onSelect: () => setDateFilter((d) => (d === todayIst ? '' : todayIst)) },
+            ].map((chip) => (
+              <button
+                key={chip.label}
+                type="button"
+                onClick={chip.onSelect}
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                  chip.active
+                    ? 'border-[#F43F70] bg-[#F43F70] text-[#F7F4F5]'
+                    : 'border-[#30303A]/75 bg-[#0B0B0E] text-[#8E8E9B] hover:border-[#F43F70]/45 hover:text-[#F7F4F5]'
+                }`}
+              >
+                {chip.label}
+              </button>
+            ))}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#C8C8D2]">
@@ -288,16 +361,17 @@ export function ExploreRidesPage() {
       ) : (
         <>
           <div className="grid gap-6 md:grid-cols-2">
-            {pagedRides.map((ride) => (
-              <RideCard
-                key={ride.id}
-                ride={ride}
-                currentUserId={user?.id}
-                onExpressInterest={handleInterest}
-                onWithdrawInterest={handleWithdraw}
-                onReport={(r) => setReportingRide(r)}
-                isBusy={busyRideId === ride.id || busyRideId === ride.myInterest?.id}
-              />
+            {pagedRides.map((ride, idx) => (
+              <Reveal key={ride.id} delayMs={Math.min(idx * 55, 220)}>
+                <RideCard
+                  ride={ride}
+                  currentUserId={user?.id}
+                  onExpressInterest={handleInterest}
+                  onWithdrawInterest={handleWithdraw}
+                  onReport={(r) => setReportingRide(r)}
+                  isBusy={busyRideId === ride.id || busyRideId === ride.myInterest?.id}
+                />
+              </Reveal>
             ))}
           </div>
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Lock, Send, Flag, ShieldBan, CheckCheck } from 'lucide-react';
+import { ArrowLeft, Lock, Send, Flag, ShieldBan, CheckCheck } from 'lucide-react';
 import { wheegoApi } from '@/services/api';
 import { useAuth } from '@/hooks/useAuth';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ReportModal } from '@/components/rides/ReportModal';
-import { JourneyCompletedArtwork } from '@/components/illustrations/Illustrations';
+import { JourneyCompletedArtwork, MessagesEmptyArtwork } from '@/components/illustrations/Illustrations';
 import type { ChatMessage } from '@/types/domain';
 
 export function MessagesPage() {
@@ -26,6 +26,7 @@ export function MessagesPage() {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [reportTarget, setReportTarget] = useState<{ msg?: ChatMessage } | null>(null);
+  const mobileThreadOpen = Boolean(activeConvId);
 
   useRealtimeSync(user?.id, activeConvId);
 
@@ -85,23 +86,24 @@ export function MessagesPage() {
   return (
     <div className="space-y-4">
       <div>
-        <span className="inline-block rounded-full border border-[#30303A] bg-[#1C1C22] px-3 py-1 text-xs font-semibold text-[#FF7996]">
+        <span className="inline-block rounded-full border border-[#30303A]/80 bg-[#16161B] px-3 py-1 text-xs font-semibold text-[#FF7996]">
           Private Coordination
         </span>
         <h1 className="mt-1.5 font-heading text-3xl font-bold text-[#F7F4F5]">Messages</h1>
-        <p className="mt-0.5 text-sm text-[#9E9EA9]">
+        <p className="mt-0.5 text-sm text-[#8E8E9B]">
           1:1 chats unlocked for accepted ride connections (IST).
         </p>
       </div>
 
       {conversations.length === 0 ? (
         <EmptyState
+          artwork={<MessagesEmptyArtwork />}
           title="No private conversations yet"
           description="Conversations are created once a ride creator accepts an interest request."
         />
       ) : (
         <div className="grid gap-4 lg:grid-cols-12">
-          <Card className="overflow-hidden lg:col-span-4">
+          <Card className={`overflow-hidden lg:col-span-4 ${mobileThreadOpen ? 'hidden lg:block' : 'block'}`}>
             <div className="border-b border-[#30303A]/70 bg-[#0B0B0E] px-4 py-3 font-heading text-sm font-bold text-[#F7F4F5]">
               Connections ({conversations.length})
             </div>
@@ -149,12 +151,20 @@ export function MessagesPage() {
             </div>
           </Card>
 
-          <Card className="flex h-[calc(100vh-16rem)] min-h-[400px] max-h-[540px] flex-col overflow-hidden lg:col-span-8">
+          <Card className={`flex h-[calc(100dvh-14.5rem)] min-h-[420px] flex-col overflow-hidden lg:col-span-8 lg:h-[calc(100vh-16rem)] lg:max-h-[560px] ${mobileThreadOpen ? 'flex' : 'hidden lg:flex'}`}>
             {selectedConv && (
               <>
                 <div className="border-b border-[#30303A]/70 bg-[#0B0B0E] px-4 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5 sm:gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setSearchParams({})}
+                        aria-label="Back to connections list"
+                        className="rounded-full p-1.5 text-[#FF7996] hover:bg-[#16161B] lg:hidden"
+                      >
+                        <ArrowLeft className="h-4 w-4" />
+                      </button>
                       <Avatar
                         name={selectedConv.otherParticipant?.fullName ?? 'Member'}
                         src={selectedConv.otherParticipant?.avatarUrl}
@@ -245,21 +255,35 @@ export function MessagesPage() {
                     </span>
                   </div>
                 ) : (
-                  <form onSubmit={handleSend} className="flex items-center gap-2 border-t border-[#30303A]/70 bg-[#16161B] p-3">
-                    <input
-                      type="text"
-                      value={draft}
-                      onChange={(e) => setDraft(e.target.value)}
-                      placeholder="Write a coordination message..."
-                      aria-label="Message input"
-                      maxLength={2000}
-                      className="h-11 flex-1 rounded-full border border-[#30303A]/80 bg-[#0B0B0E] px-4 text-sm text-[#F7F4F5] placeholder:text-[#8E8E9B] focus-visible:border-[#F43F70] focus-visible:outline-none"
-                    />
-                    <Button type="submit" disabled={!draft.trim() || sending} isLoading={sending} className="gap-1.5">
-                      <Send className="h-4 w-4" />
-                      Send
-                    </Button>
-                  </form>
+                  <div className="border-t border-[#30303A]/70 bg-[#16161B]">
+                    <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto px-3 pt-2.5">
+                      {['At Main Gate canopy', 'Leaving in 5 mins', 'Where are you waiting?', 'Reached pickup spot'].map((quick) => (
+                        <button
+                          key={quick}
+                          type="button"
+                          onClick={() => setDraft(quick)}
+                          className="shrink-0 whitespace-nowrap rounded-full border border-[#30303A]/75 bg-[#0B0B0E] px-3 py-1 text-[11px] font-medium text-[#8E8E9B] transition-colors hover:border-[#F43F70]/50 hover:text-[#FF7996]"
+                        >
+                          {quick}
+                        </button>
+                      ))}
+                    </div>
+                    <form onSubmit={handleSend} className="flex items-center gap-2 p-3">
+                      <input
+                        type="text"
+                        value={draft}
+                        onChange={(e) => setDraft(e.target.value)}
+                        placeholder="Write a coordination message..."
+                        aria-label="Message input"
+                        maxLength={2000}
+                        className="h-11 flex-1 rounded-full border border-[#30303A]/80 bg-[#0B0B0E] px-4 text-sm text-[#F7F4F5] placeholder:text-[#8E8E9B] focus-visible:border-[#F43F70] focus-visible:outline-none"
+                      />
+                      <Button type="submit" disabled={!draft.trim() || sending} isLoading={sending} className="gap-1.5">
+                        <Send className="h-4 w-4" />
+                        <span className="hidden sm:inline">Send</span>
+                      </Button>
+                    </form>
+                  </div>
                 )}
               </>
             )}

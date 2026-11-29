@@ -3,9 +3,11 @@ import { ShieldCheck, Clock, XCircle } from 'lucide-react';
 import { PublicNavbar } from '@/components/layout/PublicNavbar';
 import { Footer } from '@/components/layout/Footer';
 import { TrustVerificationDiagram } from '@/components/infographics/Infographics';
+import { IdCardVerifyArtwork } from '@/components/illustrations/Illustrations';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { VerificationBadge } from '@/components/ui/Badge';
+import { Reveal } from '@/components/ui/Motion';
 import { useAuth } from '@/hooks/useAuth';
 
 export function VerificationStatusPage() {
@@ -14,17 +16,22 @@ export function VerificationStatusPage() {
   return (
     <div className="min-h-[100dvh] bg-[#0B0B0E] text-[#F7F4F5]">
       <PublicNavbar />
-      <main className="mx-auto max-w-4xl space-y-8 px-4 py-14">
-        <div>
-          <span className="inline-block rounded-full border border-[#30303A]/80 bg-[#16161B] px-3 py-1 text-xs font-semibold text-[#FF7996]">
-            Community Safety Standard
-          </span>
-          <h1 className="mt-3 font-heading text-4xl font-bold text-[#F7F4F5]">
-            University ID Verification Policy
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#8E8E9B]">
-            Every JECRC University student and faculty member verifies their campus ID before publishing or joining rides.
-          </p>
+      <main className="mx-auto max-w-5xl space-y-10 px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid items-center gap-8 md:grid-cols-12">
+          <Reveal className="md:col-span-7">
+            <span className="inline-block rounded-full border border-[#30303A]/80 bg-[#16161B] px-3 py-1 text-xs font-semibold text-[#FF7996]">
+              Community Safety Standard
+            </span>
+            <h1 className="mt-3 font-heading text-4xl font-bold text-[#F7F4F5]">
+              University ID Verification Policy
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-[#8E8E9B]">
+              Every JECRC University student and faculty member verifies their campus ID before publishing or joining rides.
+            </p>
+          </Reveal>
+          <Reveal delayMs={80} variant="scale" className="md:col-span-5">
+            <IdCardVerifyArtwork className="mx-auto w-full max-w-[290px]" />
+          </Reveal>
         </div>
 
         <TrustVerificationDiagram currentStatus={user?.verificationStatus} />

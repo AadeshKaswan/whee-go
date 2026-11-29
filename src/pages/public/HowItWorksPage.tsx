@@ -7,13 +7,14 @@ import {
   NotificationWorkflowDiagram,
 } from '@/components/infographics/Infographics';
 import { Button } from '@/components/ui/Button';
+import { Reveal } from '@/components/ui/Motion';
 
 export function HowItWorksPage() {
   return (
     <div className="min-h-[100dvh] bg-[#0B0B0E] text-[#F7F4F5]">
       <PublicNavbar />
       <main className="mx-auto max-w-6xl space-y-14 px-4 py-14 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
+        <Reveal className="max-w-2xl">
           <span className="inline-block rounded-full border border-[#30303A]/80 bg-[#16161B] px-3 py-1 text-xs font-semibold text-[#FF7996]">
             Platform Workflow
           </span>
@@ -23,16 +24,20 @@ export function HowItWorksPage() {
           <p className="mt-3 text-base leading-relaxed text-[#8E8E9B]">
             Every connection is ID-verified, seat-capped, timed in IST, and coordinated in private chat.
           </p>
-        </div>
+        </Reveal>
 
-        <HowItWorksInfographic />
+        <Reveal delayMs={60}>
+          <HowItWorksInfographic />
+        </Reveal>
 
-        <section className="space-y-5">
-          <h2 className="font-heading text-2xl font-bold text-[#F7F4F5]">
-            Connection lifecycle
-          </h2>
-          <MatchingProcessDiagram />
-        </section>
+        <Reveal delayMs={100}>
+          <section className="space-y-5">
+            <h2 className="font-heading text-2xl font-bold text-[#F7F4F5]">
+              Connection lifecycle
+            </h2>
+            <MatchingProcessDiagram />
+          </section>
+        </Reveal>
 
         <section className="space-y-5">
           <h2 className="font-heading text-2xl font-bold text-[#F7F4F5]">

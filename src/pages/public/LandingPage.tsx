@@ -25,6 +25,7 @@ import {
 } from '@/components/infographics/Infographics';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { Reveal } from '@/components/ui/Motion';
 import { useAuth } from '@/hooks/useAuth';
 
 const POPULAR_DESTINATIONS = [
@@ -88,22 +89,26 @@ export function LandingPage() {
         <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 lg:px-8 lg:pb-24 lg:pt-14">
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left: Crisp Value Prop + Interactive Route Finder Card */}
-            <div className="lg:col-span-6">
+            <div className="animate-fade-up lg:col-span-6">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#30303A]/80 bg-[#16161B] px-3.5 py-1 text-xs font-semibold text-[#FF7996]">
+                <span className="relative flex h-2 w-2 items-center justify-center">
+                  <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#F43F70]" />
+                  <span className="relative h-1.5 w-1.5 rounded-full bg-[#F43F70]" />
+                </span>
                 JECRC University · Jaipur
               </span>
 
-              <h1 className="mt-5 font-heading text-4xl font-bold leading-[1.06] tracking-[-0.032em] text-[#F7F4F5] sm:text-5xl lg:text-[3.75rem]">
+              <h1 className="mt-5 font-heading text-[2.35rem] font-bold leading-[1.06] tracking-[-0.032em] text-[#F7F4F5] sm:text-5xl lg:text-[3.75rem]">
                 Share the ride home.{' '}
                 <span className="text-[#FF7996]">Go together.</span>
               </h1>
 
-              <p className="mt-4 max-w-lg text-base leading-relaxed text-[#8E8E9B] sm:text-lg">
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#8E8E9B] sm:text-lg">
                 Match routes with verified campus peers heading to Jaipur hubs in IST.
               </p>
 
               {/* Double-Bezel Route Finder Card */}
-              <div className="double-bezel mt-7">
+              <div className="double-bezel mt-6 sm:mt-7">
                 <div className="double-bezel-inner p-4 sm:p-5">
                   <div className="flex flex-wrap items-center gap-2 border-b border-[#30303A]/65 pb-3 text-xs font-semibold text-[#8E8E9B]">
                     <span className="inline-flex items-center gap-1.5 text-[#F7F4F5]">
@@ -114,7 +119,7 @@ export function LandingPage() {
                     <span className="text-[#FF7996]">Select destination</span>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap gap-2">
+                  <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
                     {POPULAR_DESTINATIONS.map((dest) => {
                       const active = selectedDest === dest.name;
                       return (
@@ -122,7 +127,7 @@ export function LandingPage() {
                           key={dest.name}
                           type="button"
                           onClick={() => setSelectedDest(dest.name)}
-                          className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
+                          className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
                             active
                               ? 'bg-[#F43F70] text-[#F7F4F5] shadow-sm'
                               : 'border border-[#30303A]/80 bg-[#0B0B0E] text-[#8E8E9B] hover:border-[#FF7996]/40 hover:text-[#F7F4F5]'
@@ -134,12 +139,12 @@ export function LandingPage() {
                     })}
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center gap-3 pt-1">
-                    <Button size="lg" onClick={handleFindRoute} className="gap-2">
+                  <div className="mt-4 flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+                    <Button size="lg" onClick={handleFindRoute} className="w-full gap-2 sm:w-auto">
                       Find a Ride <ArrowRight className="h-4 w-4" />
                     </Button>
-                    <Link to={user ? '/post-ride' : '/login'}>
-                      <Button variant="outline" size="lg">
+                    <Link to={user ? '/post-ride' : '/login'} className="w-full sm:w-auto">
+                      <Button variant="outline" size="lg" className="w-full sm:w-auto">
                         Post a Journey
                       </Button>
                     </Link>
@@ -149,12 +154,15 @@ export function LandingPage() {
             </div>
 
             {/* Right: Hero Art + Floating Dark Glass Boarding Card */}
-            <div className="relative lg:col-span-6">
+            <div className="animate-scale-in relative lg:col-span-6">
               <HeroMobilityArtwork />
-              <div className="animate-float-slow mt-4 rounded-2xl border border-[#30303A]/85 bg-[#16161B]/92 p-4 text-[#F7F4F5] shadow-floating backdrop-blur-xl sm:absolute sm:-bottom-6 sm:left-6 sm:mt-0 sm:w-80">
+              <div className="animate-float-slow mt-3.5 rounded-2xl border border-[#30303A]/85 bg-[#16161B]/95 p-3.5 text-[#F7F4F5] shadow-floating backdrop-blur-xl sm:absolute sm:-bottom-6 sm:left-6 sm:mt-0 sm:w-80 sm:p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF7996]">
-                    <span className="h-2 w-2 rounded-full bg-[#F43F70]" />
+                  <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#FF7996]">
+                    <span className="relative flex h-2.5 w-2.5 items-center justify-center">
+                      <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#F43F70]" />
+                      <span className="relative h-2 w-2 rounded-full bg-[#F43F70]" />
+                    </span>
                     Sample Ride
                   </span>
                   <Badge tone="gold">6:30 PM IST</Badge>
@@ -210,36 +218,45 @@ export function LandingPage() {
         </div>
 
         {corridorView === 'art' ? (
-          <div className="grid items-center gap-6 lg:grid-cols-12">
+          <Reveal className="grid items-center gap-6 lg:grid-cols-12">
             <div className="lg:col-span-8">
               <JaipurCorridorsArtwork />
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
-              {POPULAR_DESTINATIONS.map((d) => (
-                <div
-                  key={d.name}
-                  className="flex items-center justify-between rounded-2xl border border-[#30303A]/75 bg-[#16161B] px-4 py-3.5 shadow-card transition-all hover:border-[#F43F70]/45"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F43F70]/12 text-[#FF7996]">
-                      <MapPin className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <p className="font-heading text-sm font-bold text-[#F7F4F5]">{d.name}</p>
-                      <p className="text-xs text-[#8E8E9B]">{d.mode}</p>
+              {POPULAR_DESTINATIONS.map((d, idx) => (
+                <Reveal key={d.name} delayMs={idx * 70}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDest(d.name)}
+                    className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3.5 text-left shadow-card transition-all duration-200 hover:-translate-y-0.5 ${
+                      selectedDest === d.name
+                        ? 'border-[#F43F70]/60 bg-[#1C1C22]'
+                        : 'border-[#30303A]/75 bg-[#16161B] hover:border-[#F43F70]/45'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F43F70]/12 text-[#FF7996]">
+                        <MapPin className="h-4 w-4" />
+                      </span>
+                      <div>
+                        <p className="font-heading text-sm font-bold text-[#F7F4F5]">{d.name}</p>
+                        <p className="text-xs text-[#8E8E9B]">{d.mode}</p>
+                      </div>
                     </div>
-                  </div>
-                  <span className="rounded-full border border-[#30303A]/80 bg-[#0B0B0E] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#F7F4F5]">
-                    {d.eta}
-                  </span>
-                </div>
+                    <span className="rounded-full border border-[#30303A]/80 bg-[#0B0B0E] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#F7F4F5]">
+                      {d.eta}
+                    </span>
+                  </button>
+                </Reveal>
               ))}
             </div>
-          </div>
+          </Reveal>
         ) : (
-          <SchematicJaipurRouteMap
-            onSelectDestination={(dest) => setSelectedDest(dest)}
-          />
+          <Reveal>
+            <SchematicJaipurRouteMap
+              onSelectDestination={(dest) => setSelectedDest(dest)}
+            />
+          </Reveal>
         )}
       </section>
 
@@ -254,9 +271,9 @@ export function LandingPage() {
           </h2>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-12">
+        <Reveal className="grid gap-6 lg:grid-cols-12">
           {/* Tile 1: Illustrated Verify ID Card */}
-          <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#30303A]/75 bg-[#16161B] p-6 shadow-card lg:col-span-5">
+          <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#30303A]/75 bg-[#16161B] p-6 shadow-card transition-colors duration-200 hover:border-[#F43F70]/40 lg:col-span-5">
             <IdCardVerifyArtwork className="mx-auto w-full max-w-[300px]" />
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-[#FF7996]">
@@ -349,6 +366,11 @@ export function LandingPage() {
               <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-[#F43F70] px-3.5 py-2.5 font-medium text-[#F7F4F5] shadow-sm">
                 Sounds good, walking out now!
               </div>
+              <div className="flex w-fit items-center gap-1.5 rounded-full border border-[#30303A]/70 bg-[#16161B] px-3 py-2" aria-hidden="true">
+                <span className="animate-typing-1 h-1.5 w-1.5 rounded-full bg-[#FF7996]" />
+                <span className="animate-typing-2 h-1.5 w-1.5 rounded-full bg-[#FF7996]" />
+                <span className="animate-typing-3 h-1.5 w-1.5 rounded-full bg-[#FF7996]" />
+              </div>
             </div>
 
             <div className="flex items-center gap-2 text-xs font-medium text-[#8E8E9B]">
@@ -378,11 +400,11 @@ export function LandingPage() {
               <CampusGroupArtwork />
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* CONCISE COLLAPSIBLE FAQ */}
-      <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+      <Reveal className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
         <h2 className="text-center font-heading text-3xl font-bold text-[#F7F4F5]">
           Quick answers
         </h2>
@@ -414,10 +436,10 @@ export function LandingPage() {
             );
           })}
         </div>
-      </section>
+      </Reveal>
 
       {/* DARK MINIMALIST FINAL CTA */}
-      <section className="mx-auto max-w-7xl px-4 pb-20 pt-4 sm:px-6 lg:px-8">
+      <Reveal className="mx-auto max-w-7xl px-4 pb-20 pt-4 sm:px-6 lg:px-8">
         <div className="double-bezel">
           <div className="double-bezel-inner relative overflow-hidden px-6 py-12 text-center sm:px-12 sm:py-16">
             <div aria-hidden="true" className="bg-transit-grid pointer-events-none absolute inset-0 opacity-35" />
@@ -442,7 +464,7 @@ export function LandingPage() {
             </div>
           </div>
         </div>
-      </section>
+      </Reveal>
 
       <Footer />
     </div>

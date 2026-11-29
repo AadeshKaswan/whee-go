@@ -73,13 +73,13 @@ export function VerificationPage() {
   return (
     <div className="space-y-6">
       <div>
-        <span className="inline-block rounded-full border border-[#30303A] bg-[#1C1C22] px-3 py-1 text-xs font-semibold text-[#FF7996]">
+        <span className="inline-block rounded-full border border-[#30303A]/80 bg-[#16161B] px-3 py-1 text-xs font-semibold text-[#FF7996]">
           Campus Identity Check
         </span>
         <h1 className="mt-2 font-heading text-3xl font-bold text-[#F7F4F5]">
           University ID Verification
         </h1>
-        <p className="mt-1 text-sm text-[#9E9EA9]">
+        <p className="mt-1 text-sm text-[#8E8E9B]">
           Every JECRC University student and faculty member uploads their official university ID card for private admin review.
         </p>
       </div>
@@ -87,16 +87,16 @@ export function VerificationPage() {
       <TrustVerificationDiagram currentStatus={user.verificationStatus} />
 
       <Card>
-        <CardHeader className="flex flex-wrap items-center justify-between gap-3 bg-[#111114]/60">
+        <CardHeader className="flex flex-wrap items-center justify-between gap-3 bg-[#0B0B0E]/60">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#9E9EA9]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8E9B]">
               Current Account Status
             </p>
             <div className="mt-1.5">
               <VerificationBadge status={user.verificationStatus} isDemo={user.isDemo} />
             </div>
           </div>
-          <div className="flex items-center gap-2 rounded-full border border-[#30303A] bg-[#111114] px-3.5 py-1.5 text-xs font-semibold text-[#F7F4F5]">
+          <div className="flex items-center gap-2 rounded-full border border-[#30303A]/80 bg-[#0B0B0E] px-3.5 py-1.5 text-xs font-semibold text-[#F7F4F5]">
             <Lock className="h-3.5 w-3.5 text-[#FF7996]" />
             Private Storage · Never Publicly Visible
           </div>
@@ -129,10 +129,10 @@ export function VerificationPage() {
 
           {user.verificationStatus !== 'VERIFIED' && (
             <div className="grid gap-6 md:grid-cols-12">
-              <div className="space-y-4 rounded-2xl border border-[#30303A] bg-[#111114] p-5 text-[#F7F4F5] md:col-span-5">
+              <div className="space-y-4 rounded-2xl border border-[#30303A]/75 bg-[#0B0B0E] p-5 text-[#F7F4F5] md:col-span-5">
                 <IdCardVerifyArtwork />
                 <p className="font-heading text-sm font-bold text-[#FF7996]">Upload Guidelines</p>
-                <ul className="list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-[#9E9EA9]">
+                <ul className="list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-[#8E8E9B]">
                   <li>Capture a well-lit front photo of your valid JECRC University ID card.</li>
                   <li>Ensure your full name, photo, and ID/Roll Number are clearly legible.</li>
                   <li>Accounts remain PENDING until an authorized admin approves them.</li>
@@ -141,12 +141,12 @@ export function VerificationPage() {
 
               <div className="space-y-4 md:col-span-7">
                 {!previewUrl ? (
-                  <label className="flex h-full min-h-[240px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#30303A] bg-[#111114] px-6 py-10 text-center transition-colors hover:border-[#F43F70]/55">
+                  <label className="flex h-full min-h-[240px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#30303A]/80 bg-[#0B0B0E] px-6 py-10 text-center transition-colors hover:border-[#F43F70]/55">
                     <Upload className="mb-3 h-9 w-9 text-[#FF7996]" />
                     <p className="font-heading text-base font-bold text-[#F7F4F5]">
                       Click to select university ID photograph
                     </p>
-                    <p className="mt-1 text-xs text-[#9E9EA9]">JPG, PNG, or WebP · Max 5 MB</p>
+                    <p className="mt-1 text-xs text-[#8E8E9B]">JPG, PNG, or WebP · Max 5 MB</p>
                     <input
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
@@ -155,7 +155,7 @@ export function VerificationPage() {
                     />
                   </label>
                 ) : (
-                  <div className="space-y-3 rounded-2xl border border-[#30303A] bg-[#111114] p-4">
+                  <div className="space-y-3 rounded-2xl border border-[#30303A]/75 bg-[#0B0B0E] p-4">
                     <img
                       src={previewUrl}
                       alt="University ID preview"
@@ -198,7 +198,7 @@ export function VerificationPage() {
                 {docs.map((d) => (
                   <div
                     key={d.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#30303A] bg-[#111114] px-3.5 py-2.5 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#30303A]/75 bg-[#0B0B0E] px-3.5 py-2.5 text-xs"
                   >
                     <div>
                       <p className="font-semibold text-[#F7F4F5]">

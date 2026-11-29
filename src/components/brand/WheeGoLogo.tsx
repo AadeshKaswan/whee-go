@@ -63,13 +63,13 @@ export function WheeGoLogo({
           className={cn(
             'font-heading font-bold tracking-tight',
             textSize,
-            variant === 'dark' ? 'text-[#F7F4F5]' : 'text-[#F7F4F5]'
+            variant === 'dark' ? 'text-[#111114]' : 'text-[#F7F4F5]'
           )}
         >
           Whee<span className="text-[#F43F70]">Go</span>
         </span>
         {showTagline && (
-          <p className="mt-1 text-[10px] font-semibold tracking-wide text-[#9E9EA9]">
+          <p className="mt-1 text-[10px] font-semibold tracking-wide text-[#8E8E9B]">
             Go your way. Go together.
           </p>
         )}

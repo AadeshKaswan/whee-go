@@ -3,13 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck, ArrowUpDown } from 'lucide-react';
 import { rideSchema, type RideFormValues } from '@/lib/validation';
 import { formatISTDate, formatISTTime, getISTDateString, getISTTimeString, istInputsToUtcIso } from '@/lib/ist';
 import { wheegoApi } from '@/services/api';
 import { useToast } from '@/hooks/useToast';
 import { VerifiedGuard } from '@/components/auth/Guards';
 import { GroupCapacityGraphic } from '@/components/infographics/Infographics';
+import { LiveRoutePreviewArtwork } from '@/components/illustrations/Illustrations';
 import { RouteIcon } from '@/components/icons/WheeGoIcons';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Input, Textarea } from '@/components/ui/Input';
@@ -114,16 +115,47 @@ export function PostRidePage() {
       </div>
 
       <VerifiedGuard actionLabel="publish a ride request">
+        {/* Compact Mobile Live Route Preview */}
+        <div className="rounded-2xl border border-[#30303A]/75 bg-[#16161B] p-4 shadow-card lg:hidden">
+          <div className="mb-2.5 flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF7996]">
+              <RouteIcon className="h-4 w-4 text-[#FF7996]" />
+              Live Route Preview
+            </span>
+            <Badge tone="brand">{watchedDeadline}m Window · {watchedGroup} seats</Badge>
+          </div>
+          <LiveRoutePreviewArtwork
+            hasStart={Boolean(watchedStart?.trim())}
+            hasDest={Boolean(watchedDest?.trim())}
+            maxGroupSize={watchedGroup}
+          />
+        </div>
+
         <div className="grid items-start gap-6 lg:grid-cols-12">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 lg:col-span-8" noValidate>
             {/* Stage 1 */}
             <Card>
               <CardContent className="space-y-5">
-                <div className="flex items-center gap-3 border-b border-[#30303A]/65 pb-3">
-                  <span className="rounded-full bg-[#F43F70] px-3 py-1 font-heading text-xs font-semibold text-[#F7F4F5]">
-                    1
-                  </span>
-                  <h2 className="font-heading text-lg font-bold text-[#F7F4F5]">Route</h2>
+                <div className="flex items-center justify-between gap-3 border-b border-[#30303A]/65 pb-3">
+                  <div className="flex items-center gap-3">
+                    <span className="rounded-full bg-[#F43F70] px-3 py-1 font-heading text-xs font-semibold text-[#F7F4F5]">
+                      1
+                    </span>
+                    <h2 className="font-heading text-lg font-bold text-[#F7F4F5]">Route</h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const prevStart = watchedStart ?? '';
+                      const prevDest = watchedDest ?? '';
+                      setValue('startingLocation', prevDest, { shouldValidate: true });
+                      setValue('destination', prevStart, { shouldValidate: true });
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#30303A]/80 bg-[#0B0B0E] px-3 py-1 text-xs font-semibold text-[#FF7996] transition-colors hover:border-[#F43F70]/55"
+                  >
+                    <ArrowUpDown className="h-3.5 w-3.5" />
+                    Swap
+                  </button>
                 </div>
 
                 <div className="space-y-2">
@@ -308,34 +340,43 @@ export function PostRidePage() {
 
           {/* Desktop Live Boarding Card Preview */}
           <aside className="sticky top-6 space-y-4 lg:col-span-4">
-            <div className="rounded-3xl border border-[#30303A]/75 bg-[#16161B] p-5 text-[#F7F4F5] shadow-elevated">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF7996]">
-                  <RouteIcon className="h-4 w-4 text-[#FF7996]" />
-                  Live Route Preview
-                </span>
-                <Badge tone="brand">{watchedDeadline}m Window</Badge>
-              </div>
-
-              <div className="mt-4 space-y-2 border-l-2 border-dashed border-[#F43F70] pl-4">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8E8E9B]">From</p>
-                  <p className="font-heading text-sm font-bold text-[#F7F4F5]">
-                    {watchedStart || 'Starting location'}
-                  </p>
+            <div className="double-bezel shadow-elevated">
+              <div className="double-bezel-inner p-5 text-[#F7F4F5]">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF7996]">
+                    <RouteIcon className="h-4 w-4 text-[#FF7996]" />
+                    Live Route Preview
+                  </span>
+                  <Badge tone="brand">{watchedDeadline}m Window</Badge>
                 </div>
-                <div className="pt-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#FF7996]">To</p>
-                  <p className="font-heading text-xl font-bold text-[#F7F4F5]">
-                    {watchedDest || 'Destination'}
-                  </p>
-                </div>
-              </div>
 
-              <div className="mt-4 rounded-xl border border-[#30303A]/70 bg-[#0B0B0E] p-3 text-xs">
-                <p className="text-[#8E8E9B]">Departure (IST)</p>
-                <p className="mt-0.5 font-heading font-semibold text-[#FF7996]">{previewSchedule}</p>
-                <p className="mt-1 text-[#C8C8D2]">Preference: {watchedTransport}</p>
+                <LiveRoutePreviewArtwork
+                  hasStart={Boolean(watchedStart?.trim())}
+                  hasDest={Boolean(watchedDest?.trim())}
+                  maxGroupSize={watchedGroup}
+                  className="mt-4"
+                />
+
+                <div className="mt-4 space-y-2 border-l-2 border-dashed border-[#F43F70] pl-4">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8E8E9B]">From</p>
+                    <p className="font-heading text-sm font-bold text-[#F7F4F5]">
+                      {watchedStart || 'Starting location'}
+                    </p>
+                  </div>
+                  <div className="pt-1.5">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#FF7996]">To</p>
+                    <p className="font-heading text-xl font-bold text-[#F7F4F5]">
+                      {watchedDest || 'Destination'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 rounded-xl border border-[#30303A]/70 bg-[#0B0B0E] p-3 text-xs">
+                  <p className="text-[#8E8E9B]">Departure (IST)</p>
+                  <p className="mt-0.5 font-heading font-semibold text-[#FF7996]">{previewSchedule}</p>
+                  <p className="mt-1 text-[#C8C8D2]">Preference: {watchedTransport}</p>
+                </div>
               </div>
             </div>
 

@@ -69,6 +69,59 @@
   }
 }
 
+@keyframes scaleInSoft {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes scanBeam {
+  0%, 100% {
+    transform: translateY(0px);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translateY(136px);
+    opacity: 0.75;
+  }
+}
+
+@keyframes breatheGlow {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes shimmerBar {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes typingPulse {
+  0%, 80%, 100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
 @layer utilities {
   .bg-transit-grid {
     background-image: radial-gradient(rgba(244, 63, 112, 0.12) 1px, transparent 1px);
@@ -81,7 +134,7 @@
   }
 
   .double-bezel {
-    @apply rounded-[26px] border border-[#30303A]/70 bg-[#111114] p-1.5 shadow-elevated;
+    @apply rounded-[26px] border border-[#30303A]/70 bg-[#111114] p-1.5 shadow-elevated transition-colors duration-300;
   }
 
   .double-bezel-inner {
@@ -101,12 +154,139 @@
   }
 
   .animate-fade-up {
-    animation: fadeUpSoft 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: fadeUpSoft 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-scale-in {
+    animation: scaleInSoft 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-scan-beam {
+    animation: scanBeam 3.6s ease-in-out infinite;
+  }
+
+  .animate-breathe-glow {
+    animation: breatheGlow 4.5s ease-in-out infinite;
+  }
+
+  .animate-typing-1 {
+    animation: typingPulse 1.4s ease-in-out infinite;
+  }
+
+  .animate-typing-2 {
+    animation: typingPulse 1.4s ease-in-out 0.2s infinite;
+  }
+
+  .animate-typing-3 {
+    animation: typingPulse 1.4s ease-in-out 0.4s infinite;
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Crisp Porcelain Light Mode Surface & Typography Mapping */
+html.light {
+  background-color: #F7F4F5;
+  color: #111114;
+  color-scheme: light;
+}
+
+html.light body {
+  background-color: #F7F4F5;
+  color: #111114;
+}
+
+html.light [class*="bg-[#0B0B0E"] {
+  background-color: #F7F4F5;
+}
+
+html.light header[class*="bg-[#0B0B0E"] {
+  background-color: rgba(247, 244, 245, 0.9);
+}
+
+html.light [class*="bg-[#111114"] {
+  background-color: #EFEBEE;
+}
+
+html.light nav[class*="bg-[#111114"] {
+  background-color: rgba(255, 255, 255, 0.94);
+}
+
+html.light [class*="bg-[#16161B"] {
+  background-color: #FFFFFF;
+}
+
+html.light [class*="bg-[#1C1C22"] {
+  background-color: #EBE6E9;
+}
+
+html.light [class*="bg-[#22222A"] {
+  background-color: #ECE7EA;
+}
+
+html.light [class*="border-[#30303A"] {
+  border-color: #DFD8DC;
+}
+
+html.light [class*="divide-[#30303A"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #E7E2E5;
+}
+
+html.light .double-bezel {
+  background-color: #EFEBEE;
+  border-color: #DFD8DC;
+}
+
+html.light .double-bezel-inner {
+  background-color: #FFFFFF;
+  border-color: rgba(223, 216, 220, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+html.light [class*="text-[#F7F4F5"] {
+  color: #111114;
+}
+
+html.light [class*="text-[#C8C8D2"] {
+  color: #3A3A45;
+}
+
+html.light [class*="text-[#8E8E9B"],
+html.light [class*="text-[#9E9EA9"] {
+  color: #62626E;
+}
+
+html.light [class*="text-[#FF7996"] {
+  color: #D42456;
+}
+
+html.light [class*="text-[#6EE7B7"] {
+  color: #047857;
+}
+
+html.light [class*="text-[#FCD34D"] {
+  color: #B45309;
+}
+
+html.light .bg-transit-dots-soft {
+  background-image: radial-gradient(rgba(17, 17, 20, 0.06) 1px, transparent 1px);
+}
+
+/* Preserve crisp white ink on solid rose surfaces */
+html.light .bg-\[\#F43F70\],
+html.light .bg-\[\#F43F70\] [class*="text-[#F7F4F5"] {
+  color: #F7F4F5;
 }
 
 @media (prefers-reduced-motion: reduce) {

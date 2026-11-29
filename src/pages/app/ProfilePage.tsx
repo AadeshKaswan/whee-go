@@ -73,32 +73,35 @@ export function ProfilePage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       {/* Community Identity Card */}
-      <div className="rounded-3xl border border-[#30303A] bg-[#1C1C22] p-6 text-[#F7F4F5] shadow-card">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            <Avatar name={user.fullName} src={user.avatarUrl} size="lg" />
-            <div>
-              <h1 className="font-heading text-2xl font-bold text-[#F7F4F5]">{user.fullName}</h1>
-              <p className="text-sm capitalize text-[#9E9EA9]">
-                {user.accountType} · {user.department}
-                {user.accountType === 'student' && user.semester ? ` · ${user.semester}` : ''}
-                {user.accountType === 'faculty' && user.designation ? ` · ${user.designation}` : ''}
-              </p>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                <VerificationBadge status={user.verificationStatus} isDemo={user.isDemo} />
-                <Badge tone="neutral">Member since {formatISTDate(user.createdAt)}</Badge>
+      <div className="double-bezel shadow-card">
+        <div className="double-bezel-inner p-6 text-[#F7F4F5]">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-4">
+              <Avatar name={user.fullName} src={user.avatarUrl} size="lg" />
+              <div>
+                <h1 className="font-heading text-2xl font-bold text-[#F7F4F5]">{user.fullName}</h1>
+                <p className="text-sm capitalize text-[#8E8E9B]">
+                  {user.accountType} · {user.department}
+                  {user.accountType === 'student' && user.semester ? ` · ${user.semester}` : ''}
+                  {user.accountType === 'faculty' && user.designation ? ` · ${user.designation}` : ''}
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  <VerificationBadge status={user.verificationStatus} isDemo={user.isDemo} />
+                  <Badge tone="neutral">Member since {formatISTDate(user.createdAt)}</Badge>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3 text-center">
-            <div className="rounded-2xl bg-[#F43F70] px-4 py-3 text-[#F7F4F5] shadow-sm">
-              <p className="font-heading text-2xl font-bold tabular-nums">{connections.length}</p>
-              <p className="text-[11px] font-semibold text-[#F7F4F5]/90">Connections</p>
-            </div>
-            <div className="rounded-2xl border border-[#30303A] bg-[#111114] px-4 py-3 text-[#F7F4F5]">
-              <p className="font-heading text-2xl font-bold tabular-nums">{completedCount}</p>
-              <p className="text-[11px] font-bold text-[#9E9EA9]">Completed</p>
+            <div className="grid grid-cols-2 gap-3 text-center">
+              <div className="relative overflow-hidden rounded-2xl border border-[#F43F70]/35 bg-[#0B0B0E] px-4 py-3 text-[#F7F4F5]">
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F43F70]/80 to-transparent" />
+                <p className="font-heading text-2xl font-bold tabular-nums">{connections.length}</p>
+                <p className="text-[11px] font-semibold text-[#FF7996]">Connections</p>
+              </div>
+              <div className="rounded-2xl border border-[#30303A]/75 bg-[#0B0B0E] px-4 py-3 text-[#F7F4F5]">
+                <p className="font-heading text-2xl font-bold tabular-nums">{completedCount}</p>
+                <p className="text-[11px] font-bold text-[#8E8E9B]">Completed</p>
+              </div>
             </div>
           </div>
         </div>
@@ -129,7 +132,7 @@ export function ProfilePage() {
 
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#F7F4F5]">Profile Photo</label>
-                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[#30303A] bg-[#111114] px-3.5 py-2.5 text-xs font-semibold text-[#C8C8D2] hover:border-[#F43F70]/50">
+                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[#30303A]/80 bg-[#0B0B0E] px-3.5 py-2.5 text-xs font-semibold text-[#C8C8D2] hover:border-[#F43F70]/50">
                   <Upload className="h-4 w-4 text-[#FF7996]" />
                   <span>{avatarFile ? avatarFile.name : 'Replace profile photo (JPG/PNG/WebP)'}</span>
                   <input
@@ -141,7 +144,7 @@ export function ProfilePage() {
                 </label>
               </div>
 
-              <label className="flex items-start gap-2.5 rounded-xl border border-[#30303A] bg-[#111114] p-3 text-xs text-[#C8C8D2]">
+              <label className="flex items-start gap-2.5 rounded-xl border border-[#30303A]/75 bg-[#0B0B0E] p-3 text-xs text-[#C8C8D2]">
                 <input
                   type="checkbox"
                   className="mt-0.5 h-4 w-4 accent-[#F43F70]"
@@ -189,7 +192,7 @@ export function ProfilePage() {
                 <p className="text-xs text-[#9E9EA9]">No peer feedback received yet.</p>
               ) : (
                 reviews.map((rev) => (
-                  <div key={rev.id} className="rounded-xl border border-[#30303A] bg-[#111114] p-3 text-xs">
+                  <div key={rev.id} className="rounded-xl border border-[#30303A]/75 bg-[#0B0B0E] p-3 text-xs">
                     <div className="flex items-center justify-between font-bold text-[#F7F4F5]">
                       <span>{rev.reviewer?.fullName ?? 'Verified Participant'}</span>
                       <span className="text-[#FF7996]">★ {rev.rating}/5</span>

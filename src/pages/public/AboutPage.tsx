@@ -2,6 +2,7 @@ import { PublicNavbar } from '@/components/layout/PublicNavbar';
 import { Footer } from '@/components/layout/Footer';
 import { CampusGroupArtwork } from '@/components/illustrations/Illustrations';
 import { Card, CardContent } from '@/components/ui/Card';
+import { Reveal } from '@/components/ui/Motion';
 import { Shield, Lock, Clock, Users } from 'lucide-react';
 
 export function AboutPage() {
@@ -10,7 +11,7 @@ export function AboutPage() {
       <PublicNavbar />
       <main className="mx-auto max-w-6xl space-y-12 px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-6">
+          <Reveal className="lg:col-span-6">
             <span className="inline-block rounded-full border border-[#30303A]/80 bg-[#16161B] px-3 py-1 text-xs font-semibold text-[#FF7996]">
               About Whee-Go
             </span>
@@ -20,13 +21,13 @@ export function AboutPage() {
             <p className="mt-4 text-base leading-relaxed text-[#8E8E9B]">
               Students and faculty commute daily between Sitapura campus, Jaipur Railway Station, and the airport. Whee-Go makes overlapping routes easy to discover inside a verified campus circle.
             </p>
-          </div>
-          <div className="lg:col-span-6">
+          </Reveal>
+          <Reveal delayMs={80} variant="scale" className="lg:col-span-6">
             <CampusGroupArtwork />
-          </div>
+          </Reveal>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <Reveal delayMs={120} className="grid gap-5 sm:grid-cols-2">
           <Card>
             <CardContent className="space-y-2">
               <Shield className="h-5 w-5 text-[#FF7996]" />
@@ -66,7 +67,7 @@ export function AboutPage() {
               </p>
             </CardContent>
           </Card>
-        </div>
+        </Reveal>
       </main>
       <Footer />
     </div>

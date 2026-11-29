@@ -2,12 +2,25 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Whee-Go | Campus Ride Sharing for JECRC University</title>
     <meta
       name="description"
       content="Whee-Go connects verified JECRC University students and faculty heading the same way to share routes and travel together."
     />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('wheego-theme') || 'dark';
+          var sysLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+          var resolved = pref === 'system' ? (sysLight ? 'light' : 'dark') : pref;
+          var root = document.documentElement;
+          root.classList.remove('dark', 'light');
+          root.classList.add(resolved === 'light' ? 'light' : 'dark');
+          root.dataset.theme = resolved === 'light' ? 'light' : 'dark';
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

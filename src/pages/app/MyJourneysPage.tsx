@@ -122,11 +122,11 @@ export function MyJourneysPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="inline-block rounded-full border border-[#30303A] bg-[#1C1C22] px-3 py-1 text-xs font-semibold text-[#FF7996]">
+          <span className="inline-block rounded-full border border-[#30303A]/80 bg-[#16161B] px-3 py-1 text-xs font-semibold text-[#FF7996]">
             Journeys
           </span>
           <h1 className="mt-2 font-heading text-3xl font-bold text-[#F7F4F5]">My Journeys</h1>
-          <p className="mt-0.5 text-sm text-[#9E9EA9]">
+          <p className="mt-0.5 text-sm text-[#8E8E9B]">
             Track published routes, requests, connections, and completed rides.
           </p>
         </div>
@@ -138,17 +138,17 @@ export function MyJourneysPage() {
         </Link>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto border-b border-[#30303A] pb-3" role="tablist">
+      <div className="flex gap-2 overflow-x-auto border-b border-[#30303A]/70 pb-3" role="tablist">
         {tabs.map((t) => (
           <button
             key={t.key}
             role="tab"
             aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
-            className={`whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+            className={`whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-200 ${
               tab === t.key
                 ? 'border-[#F43F70] bg-[#F43F70] text-[#F7F4F5] shadow-sm'
-                : 'border-[#30303A] bg-[#1C1C22] text-[#C8C8D2] hover:border-[#FF7996]/50'
+                : 'border-[#30303A]/75 bg-[#16161B] text-[#C8C8D2] hover:border-[#FF7996]/50'
             }`}
           >
             {t.label} ({t.count})
@@ -398,7 +398,7 @@ export function MyJourneysPage() {
                   className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold ${
                     rating >= n
                       ? 'border-[#F43F70] bg-[#F43F70] text-[#F7F4F5]'
-                      : 'border-[#30303A] bg-[#111114] text-[#9E9EA9]'
+                      : 'border-[#30303A]/80 bg-[#0B0B0E] text-[#8E8E9B]'
                   }`}
                 >
                   ★ {n}

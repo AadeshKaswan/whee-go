@@ -22,6 +22,39 @@
   --color-ink-secondary: #C8C8D2;
   --color-ink-muted: #8E8E9B;
 
+  /* Adaptive 3D Illustration & Isometric Architecture Tokens (Dark Obsidian) */
+  --ill-bg: #0B0B0E;
+  --ill-bg-alt: #111116;
+  --ill-card: #16161B;
+  --ill-card-2: #1C1C24;
+  --ill-grid: #1B1B23;
+  --ill-road: #23232D;
+  --ill-border: #30303A;
+  --ill-iso-top: #1E1E27;
+  --ill-iso-left: #121218;
+  --ill-iso-right: #181820;
+  --ill-iso-shadow: rgba(0, 0, 0, 0.55);
+  --ill-stone-top: #2E1D27;
+  --ill-stone-left: #1E1219;
+  --ill-stone-right: #261820;
+  --ill-stone-arch: #5C283C;
+  --ill-lawn: #13251F;
+  --ill-lawn-border: #204237;
+  --ill-ink: #F7F4F5;
+  --ill-ink-soft: #C8C8D2;
+  --ill-muted: #8E8E9B;
+  --ill-rose: #F43F70;
+  --ill-pink: #FF7996;
+  --ill-car-top: #F7F4F5;
+  --ill-car-side: #C9C9D4;
+  --ill-car-glass: #15151C;
+  --ill-sheen: rgba(247, 244, 245, 0.14);
+  --ill-viaduct: #2A2A35;
+  --ill-chip: #D4AF37;
+  --ill-chip-line: #7A5C12;
+  --ill-tree: #1D352C;
+  --ill-tree-top: #294B3E;
+
   /* Radii & Deep Nocturnal Elevation */
   --radius-sm: 0.625rem;
   --radius-md: 0.875rem;
@@ -31,4 +64,54 @@
   --shadow-card: 0 1px 0 rgba(247, 244, 245, 0.04) inset, 0 12px 32px -14px rgba(0, 0, 0, 0.75);
   --shadow-elevated: 0 1px 0 rgba(247, 244, 245, 0.06) inset, 0 24px 56px -16px rgba(0, 0, 0, 0.88);
   --shadow-floating: 0 1px 0 rgba(247, 244, 245, 0.08) inset, 0 24px 64px -12px rgba(0, 0, 0, 0.92);
+}
+
+:root.light {
+  color-scheme: light;
+
+  --color-surface-base: #F7F4F5;
+  --color-surface-card: #FFFFFF;
+  --color-surface-secondary: #EFEBEE;
+  --color-surface-muted: #E6E0E3;
+
+  --color-ink-primary: #111114;
+  --color-ink-secondary: #3A3A44;
+  --color-ink-muted: #62626E;
+
+  /* Adaptive 3D Illustration & Isometric Architecture Tokens (Jaipur Porcelain Daylight) */
+  --ill-bg: #F6F2F4;
+  --ill-bg-alt: #EDE7EA;
+  --ill-card: #FFFFFF;
+  --ill-card-2: #F2ECF0;
+  --ill-grid: #E4DCE0;
+  --ill-road: #DAD1D6;
+  --ill-border: #D2C7CD;
+  --ill-iso-top: #FFFFFF;
+  --ill-iso-left: #DFD7DC;
+  --ill-iso-right: #EBE5E9;
+  --ill-iso-shadow: rgba(17, 17, 20, 0.14);
+  --ill-stone-top: #FBE4EC;
+  --ill-stone-left: #E5B9C8;
+  --ill-stone-right: #F2CEDB;
+  --ill-stone-arch: #CE6787;
+  --ill-lawn: #D6EFE4;
+  --ill-lawn-border: #96CEB8;
+  --ill-ink: #111114;
+  --ill-ink-soft: #383842;
+  --ill-muted: #62626E;
+  --ill-rose: #F43F70;
+  --ill-pink: #D42456;
+  --ill-car-top: #1E1E26;
+  --ill-car-side: #343440;
+  --ill-car-glass: #DCE6F2;
+  --ill-sheen: rgba(255, 255, 255, 0.72);
+  --ill-viaduct: #C9BEC4;
+  --ill-chip: #EAB308;
+  --ill-chip-line: #854D0E;
+  --ill-tree: #84B8A4;
+  --ill-tree-top: #A3D1BE;
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 8px 24px -10px rgba(17, 17, 20, 0.08);
+  --shadow-elevated: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 18px 40px -14px rgba(17, 17, 20, 0.12);
+  --shadow-floating: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 20px 48px -12px rgba(17, 17, 20, 0.16);
 }

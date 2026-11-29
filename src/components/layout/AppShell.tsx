@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Compass,
@@ -18,6 +18,7 @@ import { useQuery } from '@tanstack/react-query';
 import { WheeGoLogo } from '@/components/brand/WheeGoLogo';
 import { Avatar } from '@/components/ui/Avatar';
 import { VerificationBadge } from '@/components/ui/Badge';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useAuth } from '@/hooks/useAuth';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 import { wheegoApi } from '@/services/api';
@@ -26,6 +27,7 @@ import { cn } from '@/lib/utils';
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   useRealtimeSync(user?.id);
 
@@ -68,10 +70,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-[100dvh] bg-[#0B0B0E] pb-20 text-[#F7F4F5] md:flex md:pb-0">
       {/* Deep Obsidian Consumer Navigation Rail */}
       <aside className="hidden md:flex md:w-64 md:shrink-0 md:flex-col md:border-r md:border-[#30303A]/65 md:bg-[#111114]">
-        <div className="flex h-16 items-center border-b border-[#30303A]/65 px-5">
+        <div className="flex h-16 items-center justify-between border-b border-[#30303A]/65 px-5">
           <Link to="/dashboard">
             <WheeGoLogo variant="light" size="sm" />
           </Link>
+          <ThemeToggle />
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Workspace navigation">
@@ -171,6 +174,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
           <div className="flex items-center gap-2">
             {user && <VerificationBadge status={user.verificationStatus} isDemo={user.isDemo} />}
+            <ThemeToggle />
             <Link
               to="/notifications"
               aria-label="Notifications"
@@ -186,15 +190,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-8">
-          {children}
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-24 sm:px-6 sm:py-6 lg:px-8">
+          <div key={location.pathname} className="animate-fade-up">
+            {children}
+          </div>
         </main>
       </div>
 
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[#30303A]/70 bg-[#111114]/95 text-[#F7F4F5] backdrop-blur-xl md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[#30303A]/70 bg-[#111114]/95 pb-[env(safe-area-inset-bottom)] text-[#F7F4F5] backdrop-blur-xl md:hidden"
       >
         {mobileNav.map((item) => (
           <NavLink
@@ -202,18 +208,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             to={item.to}
             className={({ isActive }) =>
               cn(
-                'relative flex flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-medium',
+                'relative flex flex-col items-center justify-center gap-0.5 py-2.5 text-[10.5px] font-medium transition-colors',
                 isActive ? 'font-semibold text-[#FF7996]' : 'text-[#8E8E9B]'
               )
             }
           >
-            <item.icon className="h-5 w-5" />
-            <span>{item.label}</span>
-            {item.badge ? (
-              <span className="absolute right-3 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#F43F70] px-1 text-[10px] font-bold text-[#F7F4F5]">
-                {item.badge}
-              </span>
-            ) : null}
+            {({ isActive }) => (
+              <>
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 h-0.5 w-7 rounded-full bg-[#F43F70]"
+                  />
+                )}
+                <span
+                  className={cn(
+                    'flex h-7 w-11 items-center justify-center rounded-full transition-colors',
+                    isActive && 'bg-[#F43F70]/14'
+                  )}
+                >
+                  <item.icon className="h-[18px] w-[18px]" />
+                </span>
+                <span>{item.label}</span>
+                {item.badge ? (
+                  <span className="absolute right-3 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#F43F70] px-1 text-[10px] font-bold text-[#F7F4F5]">
+                    {item.badge}
+                  </span>
+                ) : null}
+              </>
+            )}
           </NavLink>
         ))}
       </nav>

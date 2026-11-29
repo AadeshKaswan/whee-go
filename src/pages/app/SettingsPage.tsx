@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ShieldBan, KeyRound, LogOut } from 'lucide-react';
+import { ShieldBan, KeyRound, LogOut, Monitor, Moon, Sun } from 'lucide-react';
 import { wheegoApi } from '@/services/api';
 import { useAuth } from '@/hooks/useAuth';
+import { useTheme, type ThemePreference } from '@/hooks/useTheme';
 import { useToast } from '@/hooks/useToast';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -11,6 +12,7 @@ import { Button } from '@/components/ui/Button';
 
 export function SettingsPage() {
   const { logout } = useAuth();
+  const { preference, setTheme } = useTheme();
   const { toast } = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -49,8 +51,50 @@ export function SettingsPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="font-heading text-3xl font-bold text-[#F7F4F5]">Account &amp; Privacy Settings</h1>
-        <p className="mt-0.5 text-sm text-[#9E9EA9]">Manage security, blocked members, and active session controls.</p>
+        <p className="mt-0.5 text-sm text-[#8E8E9B]">Manage appearance, security, blocked members, and active session controls.</p>
       </div>
+
+      <Card>
+        <CardHeader>
+          <h2 className="flex items-center gap-2 font-heading text-base font-bold text-[#F7F4F5]">
+            <Moon className="h-4 w-4 text-[#FF7996]" />
+            Appearance &amp; Theme
+          </h2>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {(
+              [
+                { key: 'dark', label: 'Obsidian Dark', desc: 'Deep nocturnal canvas', icon: Moon },
+                { key: 'light', label: 'Porcelain Light', desc: 'Clean daytime contrast', icon: Sun },
+                { key: 'system', label: 'Match Device', desc: 'Follows OS preference', icon: Monitor },
+              ] as { key: ThemePreference; label: string; desc: string; icon: typeof Moon }[]
+            ).map((opt) => {
+              const active = preference === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => {
+                    setTheme(opt.key);
+                    toast({ title: `Theme set to ${opt.label}`, variant: 'info' });
+                  }}
+                  aria-pressed={active}
+                  className={`flex flex-col items-start rounded-2xl border p-4 text-left transition-all ${
+                    active
+                      ? 'border-[#F43F70] bg-[#F43F70]/12 shadow-sm'
+                      : 'border-[#30303A]/75 bg-[#0B0B0E] hover:border-[#F43F70]/45'
+                  }`}
+                >
+                  <opt.icon className={`h-4 w-4 ${active ? 'text-[#FF7996]' : 'text-[#8E8E9B]'}`} />
+                  <p className="mt-2 font-heading text-sm font-bold text-[#F7F4F5]">{opt.label}</p>
+                  <p className="mt-0.5 text-xs text-[#8E8E9B]">{opt.desc}</p>
+                </button>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

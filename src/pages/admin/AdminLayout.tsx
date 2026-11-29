@@ -12,6 +12,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { WheeGoLogo } from '@/components/brand/WheeGoLogo';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { cn } from '@/lib/utils';
 
 const ADMIN_LINKS = [
@@ -27,13 +28,16 @@ const ADMIN_LINKS = [
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-[100dvh] bg-[#111114] text-[#F7F4F5] md:flex">
-      <aside className="border-b border-[#30303A] bg-[#1C1C22] text-[#F7F4F5] md:w-64 md:shrink-0 md:border-b-0 md:border-r">
-        <div className="flex h-16 items-center justify-between border-b border-[#30303A] px-5">
+    <div className="min-h-[100dvh] bg-[#0B0B0E] text-[#F7F4F5] md:flex">
+      <aside className="border-b border-[#30303A]/65 bg-[#111114] text-[#F7F4F5] md:w-64 md:shrink-0 md:border-b-0 md:border-r">
+        <div className="flex h-16 items-center justify-between border-b border-[#30303A]/65 px-5">
           <WheeGoLogo variant="light" size="sm" />
-          <span className="rounded-full bg-[#F43F70]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FF7996]">
-            Admin
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-[#F43F70]/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FF7996]">
+              Admin
+            </span>
+            <ThemeToggle />
+          </div>
         </div>
 
         <nav className="flex gap-1 overflow-x-auto p-3 md:flex-col" aria-label="Admin navigation">
@@ -47,7 +51,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
                   'flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-xs font-bold transition-colors',
                   isActive
                     ? 'bg-[#F43F70]/16 text-[#FF7996]'
-                    : 'text-[#9E9EA9] hover:bg-[#30303A]/45 hover:text-[#F7F4F5]'
+                    : 'text-[#8E8E9B] hover:bg-[#1C1C22] hover:text-[#F7F4F5]'
                 )
               }
             >
@@ -57,10 +61,10 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
 
-        <div className="border-t border-[#30303A] p-3">
+        <div className="border-t border-[#30303A]/65 p-3">
           <Link
             to="/dashboard"
-            className="flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold text-[#FF7996] hover:bg-[#30303A]/45"
+            className="flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold text-[#FF7996] hover:bg-[#1C1C22]"
           >
             <ArrowLeft className="h-4 w-4" />
             Return to Member App

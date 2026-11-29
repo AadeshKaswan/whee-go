@@ -90,7 +90,7 @@ export function RegisterPage() {
     <div className="min-h-[100dvh] bg-[#0B0B0E] text-[#F7F4F5]">
       <PublicNavbar />
       <main className="mx-auto grid max-w-6xl items-start gap-10 px-4 py-10 pb-24 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <div className="space-y-6 rounded-3xl border border-[#30303A]/75 bg-[#16161B] p-8 text-[#F7F4F5] shadow-card lg:col-span-5">
+        <div className="animate-scale-in space-y-6 rounded-3xl border border-[#30303A]/75 bg-[#16161B] p-8 text-[#F7F4F5] shadow-card lg:col-span-5">
           <span className="inline-block rounded-full border border-[#30303A]/80 bg-[#0B0B0E] px-3 py-1 text-xs font-semibold text-[#FF7996]">
             Verified Campus Network
           </span>
@@ -103,7 +103,7 @@ export function RegisterPage() {
           <IdCardVerifyArtwork />
         </div>
 
-        <div className="lg:col-span-7">
+        <div className="animate-fade-up lg:col-span-7">
           <div className="mb-5">
             <h1 className="font-heading text-3xl font-bold text-[#F7F4F5]">
               {otpStageEmail ? 'Enter 6-Digit OTP' : 'Create Member Account'}

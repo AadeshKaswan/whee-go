@@ -13,6 +13,7 @@ import {
   Legend,
 } from 'recharts';
 import { wheegoApi } from '@/services/api';
+import { useTheme } from '@/hooks/useTheme';
 import { useToast } from '@/hooks/useToast';
 import { formatISTDate, formatISTDateTime } from '@/lib/ist';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
@@ -37,6 +38,8 @@ const CHART_COLORS = ['#F43F70', '#F59E0B', '#FF7996', '#10B981', '#F7F4F5'];
 
 export function AdminConsolePage({ section }: { section: AdminSection }) {
   const { toast } = useToast();
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === 'light';
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({
@@ -137,7 +140,7 @@ export function AdminConsolePage({ section }: { section: AdminSection }) {
       {section === 'overview' && (
         <>
           <div>
-            <span className="inline-block rounded-full border border-[#30303A] bg-[#1C1C22] px-3 py-1 text-xs font-semibold text-[#FF7996]">
+            <span className="inline-block rounded-full border border-[#30303A]/80 bg-[#16161B] px-3 py-1 text-xs font-semibold text-[#FF7996]">
               Platform Governance
             </span>
             <h1 className="mt-2 font-heading text-3xl font-bold text-[#F7F4F5]">Administrator Overview</h1>
@@ -172,7 +175,7 @@ export function AdminConsolePage({ section }: { section: AdminSection }) {
             </CardHeader>
             <CardContent className="space-y-2.5">
               {auditLogs.slice(0, 8).map((log) => (
-                <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#30303A] bg-[#111114] px-3.5 py-2.5 text-xs">
+                <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#30303A]/75 bg-[#0B0B0E] px-3.5 py-2.5 text-xs">
                   <div>
                     <span className="font-bold text-[#FF7996]">{log.action}</span>
                     <span className="ml-2 text-[#C8C8D2]">
@@ -372,14 +375,14 @@ export function AdminConsolePage({ section }: { section: AdminSection }) {
                     </div>
                     <Badge tone={rep.status === 'RESOLVED' ? 'success' : 'warning'}>{rep.status}</Badge>
                   </div>
-                  <p className="rounded-xl border border-[#30303A] bg-[#111114] p-3 text-xs text-[#F7F4F5]">{rep.description}</p>
+                  <p className="rounded-xl border border-[#30303A]/75 bg-[#0B0B0E] p-3 text-xs text-[#F7F4F5]">{rep.description}</p>
                   <div className="flex flex-wrap items-center gap-2">
                     <input
                       type="text"
                       placeholder="Moderator notes..."
                       value={reportNotes[rep.id] ?? rep.moderatorNotes ?? ''}
                       onChange={(e) => setReportNotes((m) => ({ ...m, [rep.id]: e.target.value }))}
-                      className="h-9 flex-1 rounded-xl border border-[#30303A] bg-[#111114] px-3 text-xs text-[#F7F4F5] placeholder:text-[#9E9EA9]"
+                      className="h-9 flex-1 rounded-xl border border-[#30303A]/80 bg-[#0B0B0E] px-3 text-xs text-[#F7F4F5] placeholder:text-[#8E8E9B] focus:border-[#F43F70] focus:outline-none"
                     />
                     {(['RESOLVED', 'DISMISSED'] as ReportStatus[]).map((st) => (
                       <Button
@@ -420,7 +423,7 @@ export function AdminConsolePage({ section }: { section: AdminSection }) {
             </CardHeader>
             <CardContent className="space-y-3">
               {feedbacks.map((fb) => (
-                <div key={fb.id} className="rounded-xl border border-[#30303A] bg-[#111114] p-3 text-xs">
+                <div key={fb.id} className="rounded-xl border border-[#30303A]/75 bg-[#0B0B0E] p-3 text-xs">
                   <div className="flex items-center justify-between font-bold text-[#F7F4F5]">
                     <span>{fb.subject}</span>
                     <Badge tone="brand">{fb.category}</Badge>
@@ -442,7 +445,7 @@ export function AdminConsolePage({ section }: { section: AdminSection }) {
             </CardHeader>
             <CardContent className="space-y-3">
               {reviews.map((rev) => (
-                <div key={rev.id} className="rounded-xl border border-[#30303A] bg-[#111114] p-3 text-xs">
+                <div key={rev.id} className="rounded-xl border border-[#30303A]/75 bg-[#0B0B0E] p-3 text-xs">
                   <div className="flex items-center justify-between font-bold text-[#F7F4F5]">
                     <span className="text-[#FF7996]">★ {rev.rating}/5</span>
                     <span className="text-[#9E9EA9]">{formatISTDate(rev.createdAt)}</span>
@@ -459,11 +462,11 @@ export function AdminConsolePage({ section }: { section: AdminSection }) {
       {section === 'analytics' && (
         <div className="space-y-6">
           <div>
-            <span className="inline-block rounded-full border border-[#30303A] bg-[#1C1C22] px-3 py-1 text-xs font-semibold text-[#FF7996]">
+            <span className="inline-block rounded-full border border-[#30303A]/80 bg-[#16161B] px-3 py-1 text-xs font-semibold text-[#FF7996]">
               Live Database Aggregations
             </span>
             <h1 className="mt-2 font-heading text-3xl font-bold text-[#F7F4F5]">Platform Analytics</h1>
-            <p className="mt-0.5 text-sm text-[#9E9EA9]">Real aggregated metrics computed from the active database.</p>
+            <p className="mt-0.5 text-sm text-[#8E8E9B]">Real aggregated metrics computed from the active database.</p>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
@@ -474,14 +477,14 @@ export function AdminConsolePage({ section }: { section: AdminSection }) {
               <CardContent className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={analyticsData.destinations} layout="vertical" margin={{ left: 10, right: 16 }}>
-                    <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: '#9E9EA9' }} stroke="#30303A" />
-                    <YAxis type="category" dataKey="name" width={145} tick={{ fontSize: 11, fill: '#F7F4F5', fontWeight: 600 }} stroke="#30303A" />
+                    <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: isLight ? '#62626E' : '#8E8E9B' }} stroke={isLight ? '#DFD8DC' : '#30303A'} />
+                    <YAxis type="category" dataKey="name" width={145} tick={{ fontSize: 11, fill: isLight ? '#111114' : '#F7F4F5', fontWeight: 600 }} stroke={isLight ? '#DFD8DC' : '#30303A'} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#1C1C22',
-                        borderColor: '#30303A',
+                        backgroundColor: isLight ? '#FFFFFF' : '#16161B',
+                        borderColor: isLight ? '#DFD8DC' : '#30303A',
                         borderRadius: '12px',
-                        color: '#F7F4F5',
+                        color: isLight ? '#111114' : '#F7F4F5',
                       }}
                     />
                     <Bar dataKey="count" fill="#F43F70" radius={[0, 8, 8, 0]} />
@@ -504,7 +507,7 @@ export function AdminConsolePage({ section }: { section: AdminSection }) {
                       innerRadius={48}
                       outerRadius={82}
                       paddingAngle={3}
-                      label={{ fill: '#F7F4F5', fontSize: 12, fontWeight: 600 }}
+                      label={{ fill: isLight ? '#111114' : '#F7F4F5', fontSize: 12, fontWeight: 600 }}
                     >
                       {analyticsData.verifPie.map((_, i) => (
                         <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
@@ -512,10 +515,10 @@ export function AdminConsolePage({ section }: { section: AdminSection }) {
                     </Pie>
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#1C1C22',
-                        borderColor: '#30303A',
+                        backgroundColor: isLight ? '#FFFFFF' : '#16161B',
+                        borderColor: isLight ? '#DFD8DC' : '#30303A',
                         borderRadius: '12px',
-                        color: '#F7F4F5',
+                        color: isLight ? '#111114' : '#F7F4F5',
                       }}
                     />
                     <Legend
@@ -591,12 +594,12 @@ export function AdminConsolePage({ section }: { section: AdminSection }) {
                 className="mx-auto max-h-72 rounded-xl border border-[#30303A] object-contain"
               />
             ) : (
-              <div className="rounded-xl border border-[#30303A] bg-[#111114] p-6 text-center text-xs text-[#9E9EA9]">
+              <div className="rounded-xl border border-[#30303A]/75 bg-[#0B0B0E] p-6 text-center text-xs text-[#8E8E9B]">
                 Private path: {previewDoc.privateFilePath}
               </div>
             )}
 
-            <div className="rounded-xl border border-[#30303A] bg-[#111114] p-3 text-xs text-[#F7F4F5]">
+            <div className="rounded-xl border border-[#30303A]/75 bg-[#0B0B0E] p-3 text-xs text-[#F7F4F5]">
               <p><strong>Member:</strong> {previewDoc.memberProfile?.fullName}</p>
               <p><strong>ID / Roll Number:</strong> {previewDoc.memberProfile?.universityIdNumber}</p>
               <p><strong>Department:</strong> {previewDoc.memberProfile?.department}</p>

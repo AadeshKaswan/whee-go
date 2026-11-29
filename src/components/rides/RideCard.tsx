@@ -65,14 +65,23 @@ export function RideCard({
           : 'neutral';
 
   return (
-    <Card className="flex flex-col justify-between overflow-hidden hover:-translate-y-0.5 hover:border-[#F43F70]/45 hover:shadow-elevated">
+    <Card className="group relative flex flex-col justify-between overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F43F70]/45 hover:shadow-elevated">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#F43F70]/70 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+      />
       <CardContent className="flex flex-1 flex-col justify-between gap-4">
         <div className="space-y-4">
           {/* Dark Nocturnal Boarding-Pass Route Header */}
           <div className="rounded-2xl border border-[#30303A]/70 bg-[#0B0B0E] p-4">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#FF7996]">
-                <span className="h-2 w-2 rounded-full bg-[#F43F70]" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#FF7996]">
+                <span className="relative flex h-2.5 w-2.5 items-center justify-center">
+                  {statusLabel === 'Open Seats' && (
+                    <span className="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-[#F43F70]" />
+                  )}
+                  <span className="relative h-2 w-2 rounded-full bg-[#F43F70]" />
+                </span>
                 <span>Campus Corridor</span>
               </div>
               <Badge tone={statusTone}>{statusLabel}</Badge>

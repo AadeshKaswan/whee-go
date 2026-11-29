@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { AnimatedNumber, Reveal } from '@/components/ui/Motion';
 import { WelcomeTravelerArtwork } from '@/components/illustrations/Illustrations';
 import { PersonalActivityTimeline } from '@/components/infographics/Infographics';
 import { RouteIcon, SharedJourneyIcon, DepartureClockIcon, ConnectionLinkIcon } from '@/components/icons/WheeGoIcons';
@@ -117,64 +118,70 @@ export function DashboardPage() {
       </div>
 
       {/* Sleek Monochrome Dark Stat Tiles with Restrained Rose Indicator */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
-        <div className="relative overflow-hidden rounded-2xl border border-[#F43F70]/35 bg-[#16161B] p-5 text-[#F7F4F5] shadow-card lg:col-span-4">
+      <Reveal className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12">
+        <div className="relative overflow-hidden rounded-2xl border border-[#F43F70]/35 bg-[#16161B] p-4 text-[#F7F4F5] shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F43F70]/55 sm:p-5 lg:col-span-4">
           <div aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#F43F70] to-[#FF7996]" />
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#FF7996]">Active Rides</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F43F70]/15 text-[#FF7996]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#FF7996] sm:text-xs">Active Rides</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#F43F70]/15 text-[#FF7996] sm:h-8 sm:w-8">
               <RouteIcon className="h-4 w-4" />
             </span>
           </div>
           {statsLoading ? (
-            <Skeleton className="mt-3 h-10 w-16" />
+            <Skeleton className="mt-3 h-9 w-16 sm:h-10" />
           ) : (
-            <p className="mt-2 font-heading text-5xl font-bold tabular-nums text-[#F7F4F5]">{stats?.activeRidesCount ?? 0}</p>
+            <p className="mt-2 font-heading text-3xl font-bold tabular-nums text-[#F7F4F5] sm:text-5xl">
+              <AnimatedNumber value={stats?.activeRidesCount ?? 0} />
+            </p>
           )}
-          <p className="mt-1 text-xs text-[#8E8E9B]">Published &amp; currently live</p>
+          <p className="mt-1 text-[11px] text-[#8E8E9B] sm:text-xs">Published &amp; currently live</p>
         </div>
 
-        <div className="rounded-2xl border border-[#30303A]/75 bg-[#16161B] p-5 text-[#F7F4F5] shadow-card lg:col-span-3">
+        <div className="rounded-2xl border border-[#30303A]/75 bg-[#16161B] p-4 text-[#F7F4F5] shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[#30303A] sm:p-5 lg:col-span-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#8E8E9B]">Pending Requests</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8E9B] sm:text-xs">Pending Requests</span>
             <DepartureClockIcon className="h-5 w-5 text-[#FF7996]" />
           </div>
           {statsLoading ? (
-            <Skeleton className="mt-3 h-10 w-16" />
+            <Skeleton className="mt-3 h-9 w-16 sm:h-10" />
           ) : (
-            <p className="mt-2 font-heading text-4xl font-bold tabular-nums">{stats?.pendingInterestsCount ?? 0}</p>
+            <p className="mt-2 font-heading text-3xl font-bold tabular-nums sm:text-4xl">
+              <AnimatedNumber value={stats?.pendingInterestsCount ?? 0} />
+            </p>
           )}
-          <p className="mt-1 text-xs text-[#8E8E9B]">Awaiting creator reply</p>
+          <p className="mt-1 text-[11px] text-[#8E8E9B] sm:text-xs">Awaiting creator reply</p>
         </div>
 
-        <div className="rounded-2xl border border-[#30303A]/75 bg-[#16161B] p-5 text-[#F7F4F5] shadow-card lg:col-span-3">
+        <div className="rounded-2xl border border-[#30303A]/75 bg-[#16161B] p-4 text-[#F7F4F5] shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[#30303A] sm:p-5 lg:col-span-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#8E8E9B]">Connections</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8E9B] sm:text-xs">Connections</span>
             <ConnectionLinkIcon className="h-5 w-5 text-[#FF7996]" />
           </div>
           {statsLoading ? (
-            <Skeleton className="mt-3 h-10 w-16" />
+            <Skeleton className="mt-3 h-9 w-16 sm:h-10" />
           ) : (
-            <p className="mt-2 font-heading text-4xl font-bold tabular-nums text-[#FF7996]">
-              {stats?.acceptedConnectionsCount ?? 0}
+            <p className="mt-2 font-heading text-3xl font-bold tabular-nums text-[#FF7996] sm:text-4xl">
+              <AnimatedNumber value={stats?.acceptedConnectionsCount ?? 0} />
             </p>
           )}
-          <p className="mt-1 text-xs text-[#8E8E9B]">Accepted peers</p>
+          <p className="mt-1 text-[11px] text-[#8E8E9B] sm:text-xs">Accepted peers</p>
         </div>
 
-        <div className="rounded-2xl border border-[#30303A]/75 bg-[#16161B] p-5 text-[#F7F4F5] shadow-card lg:col-span-2">
+        <div className="rounded-2xl border border-[#30303A]/75 bg-[#16161B] p-4 text-[#F7F4F5] shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[#30303A] sm:p-5 lg:col-span-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#8E8E9B]">Upcoming</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8E9B] sm:text-xs">Upcoming</span>
             <SharedJourneyIcon className="h-5 w-5 text-[#F7F4F5]" />
           </div>
           {statsLoading ? (
-            <Skeleton className="mt-3 h-10 w-12" />
+            <Skeleton className="mt-3 h-9 w-12 sm:h-10" />
           ) : (
-            <p className="mt-2 font-heading text-4xl font-bold tabular-nums">{stats?.upcomingJourneysCount ?? 0}</p>
+            <p className="mt-2 font-heading text-3xl font-bold tabular-nums sm:text-4xl">
+              <AnimatedNumber value={stats?.upcomingJourneysCount ?? 0} />
+            </p>
           )}
-          <p className="mt-1 text-xs text-[#8E8E9B]">Scheduled IST</p>
+          <p className="mt-1 text-[11px] text-[#8E8E9B] sm:text-xs">Scheduled IST</p>
         </div>
-      </div>
+      </Reveal>
 
       {/* Main Content Grid */}
       <div className="grid gap-6 lg:grid-cols-12">

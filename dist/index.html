@@ -2,12 +2,25 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Whee-Go | Campus Ride Sharing for JECRC University</title>
     <meta
       name="description"
       content="Whee-Go connects verified JECRC University students and faculty heading the same way to share routes and travel together."
     />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('wheego-theme') || 'dark';
+          var sysLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+          var resolved = pref === 'system' ? (sysLight ? 'light' : 'dark') : pref;
+          var root = document.documentElement;
+          root.classList.remove('dark', 'light');
+          root.classList.add(resolved === 'light' ? 'light' : 'dark');
+          root.dataset.theme = resolved === 'light' ? 'light' : 'dark';
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,14 +28,14 @@
       href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/assets/index-B0ac6hlA.js"></script>
+    <script type="module" crossorigin src="/assets/index-D6FH3aCH.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/vendor-DIzZYXyY.js">
     <link rel="modulepreload" crossorigin href="/assets/query-B1E5bQKL.js">
     <link rel="modulepreload" crossorigin href="/assets/supabase-Dr1praRZ.js">
     <link rel="modulepreload" crossorigin href="/assets/charts-DvrKm9mB.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-DxXjGkqK.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-BBiAGP-4.css">
   </head>
-  <body class="bg-[#111114] text-[#F7F4F5] antialiased selection:bg-[#F43F70] selection:text-[#F7F4F5]">
+  <body class="bg-[#0B0B0E] text-[#F7F4F5] antialiased selection:bg-[#F43F70] selection:text-[#F7F4F5]">
     <div id="root"></div>
   </body>
 </html>

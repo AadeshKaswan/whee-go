@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   X,
   CheckCircle2,
+  Share2,
 } from 'lucide-react';
 import { wheegoApi } from '@/services/api';
 import { useAuth } from '@/hooks/useAuth';
@@ -39,6 +40,7 @@ export function RideDetailPage() {
   const [busy, setBusy] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const { data: ride, isLoading } = useQuery({
     queryKey: ['ride', rideId],
@@ -165,15 +167,42 @@ export function RideDetailPage() {
     ride.status !== 'COMPLETED' &&
     ride.status !== 'CANCELLED';
 
+  const handleShareRide = async () => {
+    const url = window.location.href;
+    const shareTitle = ride ? `JECRC Ride: ${ride.startingLocation} to ${ride.destination}` : 'Whee-Go Ride';
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: shareTitle, url });
+        return;
+      } catch {
+        // Fallback to clipboard when share sheet is dismissed or unavailable
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      toast({ title: 'Ride link copied', description: 'Share it with JECRC peers.', variant: 'info' });
+      window.setTimeout(() => setCopiedLink(false), 2200);
+    } catch {
+      toast({ title: 'Copy URL from address bar', variant: 'info' });
+    }
+  };
+
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <Link
-        to="/explore"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#FF7996] hover:underline"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to Explore Rides
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link
+          to="/explore"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#FF7996] hover:underline"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Explore Rides
+        </Link>
+        <Button variant="outline" size="sm" onClick={handleShareRide} className="gap-1.5">
+          {copiedLink ? <Check className="h-3.5 w-3.5 text-[#10B981]" /> : <Share2 className="h-3.5 w-3.5 text-[#FF7996]" />}
+          {copiedLink ? 'Copied' : 'Share Ride'}
+        </Button>
+      </div>
 
       <div className="double-bezel shadow-card">
         <div className="double-bezel-inner p-6 text-[#F7F4F5] sm:p-8">
